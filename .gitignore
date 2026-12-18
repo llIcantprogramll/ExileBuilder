@@ -1,0 +1,16 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+TestResults/
+
+# Downloaded by setup.ps1
+engine/PathOfBuilding/
+
+# Your own build codes for the regression check (personal, not shared)
+tests/builds/links.txt
+
+# Release output and local data
+dist/release/
+*.log

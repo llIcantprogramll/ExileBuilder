@@ -1,0 +1,196 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ExileBuilder.App"
+        x:Class="ExileBuilder.App.MainWindow"
+        Title="ExileBuilder"
+        Icon="/Assets/exilebuilder.ico"
+        Width="1440" Height="900"
+        MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D1014">
+  <Window.Styles>
+    <!-- Header and overlay buttons: quiet surfaces with a clear hover. -->
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="#1B2028"/>
+      <Setter Property="BorderBrush" Value="#2E3640"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.quiet:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+    <Style Selector="Button.save">
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="22,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+  </Window.Styles>
+  <Grid>
+  <DockPanel>
+    <!-- Navigation rail -->
+    <Border DockPanel.Dock="Left" Width="88" Background="#12161C" BorderBrush="#232A33" BorderThickness="0,0,1,0">
+      <DockPanel Margin="0,16">
+        <Image DockPanel.Dock="Top" Width="38" Height="38" Source="/Assets/exilebuilder.png" Margin="0,0,0,16"
+               ToolTip.Tip="ExileBuilder: a build planner for Path of Exile, powered by Path of Building's engine"/>
+        <StackPanel x:Name="NavBottom" DockPanel.Dock="Bottom" Spacing="4" HorizontalAlignment="Center"/>
+        <StackPanel x:Name="NavItems" Spacing="4" HorizontalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Header: the build, undo/redo, share and save -->
+    <Border DockPanel.Dock="Top" Height="72" Background="#12161C" BorderBrush="#232A33" BorderThickness="0,0,0,1" Padding="22,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Border x:Name="Avatar" Width="44" Height="44" CornerRadius="22" Background="#2A2113" BorderBrush="#E8A33D" BorderThickness="2" VerticalAlignment="Center">
+          <TextBlock x:Name="AvatarText" Text="N" FontWeight="Bold" FontSize="15" Foreground="#F3C277" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock x:Name="BuildTitle" Text="No build open" FontSize="19" FontWeight="SemiBold" Foreground="#E6E8EB" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="UnsavedMark" Text="● unsaved changes" FontSize="12" Foreground="#E8A33D" VerticalAlignment="Center" IsVisible="False"/>
+          </StackPanel>
+          <TextBlock x:Name="BuildSubtitle" Text="Open a build, import a character, or start a new one from Builds" FontSize="13" Foreground="#8B93A0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button x:Name="UndoButton" Classes="quiet icon" IsEnabled="False" ToolTip.Tip="Undo (Ctrl+Z)"/>
+          <Button x:Name="RedoButton" Classes="quiet icon" IsEnabled="False" ToolTip.Tip="Redo (Ctrl+Y)"/>
+          <Border Width="8"/>
+          <Button x:Name="CopyCodeButton" Classes="quiet" Content="Share code" IsEnabled="False" ToolTip.Tip="Copy this build, with your changes, as a PoB build code"/>
+          <Button x:Name="SaveAsButton" Classes="quiet" Content="Save as..." IsEnabled="False" ToolTip.Tip="Save under a new name (Ctrl+Shift+S)"/>
+          <Button x:Name="SaveButton" Classes="accent save" Content="Save" IsEnabled="False" ToolTip.Tip="Save to your PoB builds folder (Ctrl+S)"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Status line -->
+    <Border DockPanel.Dock="Bottom" Background="#12161C" BorderBrush="#232A33" BorderThickness="0,1,0,0" Padding="14,5">
+      <TextBlock x:Name="StatusText" Foreground="#8B93A0" FontSize="12" Text="Starting Path of Building engine..." TextTrimming="CharacterEllipsis"/>
+    </Border>
+
+    <!-- Stats sidebar -->
+    <Border DockPanel.Dock="Right" Width="340" Background="#12161C" BorderBrush="#232A33" BorderThickness="1,0,0,0">
+      <DockPanel>
+        <Border x:Name="LoadoutBar" DockPanel.Dock="Top" IsVisible="False" Padding="16,12,16,0">
+          <DockPanel>
+            <TextBlock Text="Loadout" FontSize="12" Foreground="#8B93A0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="LoadoutBox" HorizontalAlignment="Stretch" ToolTip.Tip="PoB loadout: switches the matching tree, item, skill and config sets together"/>
+          </DockPanel>
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="StatsPanel" Margin="16,14" Spacing="1"/>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid>
+    <TabControl x:Name="MainTabs" Padding="0" Background="#0D1014">
+      <TabControl.Styles>
+        <!-- The rail on the left replaces the tab headers. -->
+        <Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter">
+          <Setter Property="IsVisible" Value="False"/>
+        </Style>
+      </TabControl.Styles>
+      <TabItem Header="Builds">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Padding="16,16,16,4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox x:Name="BuildInputBox" PlaceholderText="Paste a PoB build code or a pobb.in / pastebin link to open it" MinHeight="40" VerticalContentAlignment="Center"/>
+              <Button Grid.Column="1" x:Name="LoadButton" Content="Open build" Classes="accent save" IsEnabled="False"/>
+            </Grid>
+          </Border>
+          <local:BuildsView x:Name="BuildsPanel"/>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Tree">
+        <Grid Background="#0B0E12">
+          <local:PassiveTreeView x:Name="TreeView"/>
+          <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Top">
+            <local:CharacterBar x:Name="CharacterPanel"/>
+            <StackPanel Grid.Column="1" Margin="0,12,12,0" Spacing="8" VerticalAlignment="Top">
+              <TextBox x:Name="SearchBox" PlaceholderText="Search the tree" Width="260" MinHeight="40"
+                       VerticalContentAlignment="Center"
+                       Background="#151A20" BorderBrush="#2E3640" CornerRadius="10"/>
+              <Button x:Name="TimelessButton" Content="Find a Timeless jewel" HorizontalAlignment="Right"
+                      ToolTip.Tip="Search Timeless jewel seeds for the notables you want (PoB's Timeless jewel finder)"/>
+            </StackPanel>
+          </Grid>
+          <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="14,9" CornerRadius="10"
+                  Background="#E6151A20" BorderBrush="#2E3640" BorderThickness="1">
+            <TextBlock x:Name="PointsText" FontSize="13" Foreground="#C9CED6"/>
+          </Border>
+          <local:TimelessPanel x:Name="TimelessFinder" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="12,110,12,64"/>
+          <Border x:Name="CompareLegend" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Padding="12,6"
+                  CornerRadius="10" Background="#E6151A20" BorderBrush="#2E3640" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Name="CompareLegendName" VerticalAlignment="Center" FontSize="13" Foreground="#8B93A0" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+              <ToggleButton x:Name="UnderlayToggle" IsChecked="True" Padding="10,4"
+                            ToolTip.Tip="Draw the other build's passive tree underneath yours, in blue">
+                <TextBlock><Run Text="▬ " Foreground="#4FC3F7"/><Run Text="Their tree"/></TextBlock>
+              </ToggleButton>
+              <ToggleButton x:Name="DiffToggle" Padding="10,4"
+                            ToolTip.Tip="Ring the passives only they have (green) and only you have (red)">
+                <TextBlock><Run Text="● " Foreground="#4FD1A5"/><Run Text="Differences"/></TextBlock>
+              </ToggleButton>
+              <TextBlock x:Name="CompareCounts" VerticalAlignment="Center" FontSize="12.5" Foreground="#C9CED6"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Items">
+        <DockPanel>
+          <Border x:Name="ItemSetBar" DockPanel.Dock="Top" Padding="16,12,16,0" Background="#0D1014"/>
+          <local:ItemsView x:Name="ItemsPanel"/>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Skills">
+        <DockPanel>
+          <Border x:Name="SkillSetBar" DockPanel.Dock="Top" Padding="16,12,16,0" Background="#0D1014"/>
+          <local:SkillsView x:Name="SkillsPanel"/>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Configuration">
+        <DockPanel>
+          <Border x:Name="ConfigSetBar" DockPanel.Dock="Top" Padding="16,12,16,0" Background="#0D1014"/>
+          <local:ConfigView x:Name="ConfigPanel"/>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Notes">
+        <local:NotesView x:Name="NotesPanel"/>
+      </TabItem>
+      <TabItem Header="Compare">
+        <local:ComparePage x:Name="ComparePanel"/>
+      </TabItem>
+      <TabItem Header="Calcs">
+        <local:CalcsView x:Name="CalcsPanel"/>
+      </TabItem>
+      <TabItem Header="Settings">
+        <local:SettingsView x:Name="SettingsPanel"/>
+      </TabItem>
+    </TabControl>
+    <local:BreakdownView x:Name="BreakdownPanel" Width="680" HorizontalAlignment="Right"/>
+    <Border x:Name="MasteryChooser" IsVisible="False" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#12161C" BorderBrush="#7A5520" BorderThickness="1" CornerRadius="8" Padding="16"
+            BoxShadow="0 8 32 0 #A0000000">
+      <StackPanel Spacing="10">
+        <TextBlock Text="CHOOSE A MASTERY EFFECT" FontSize="10.5" FontWeight="SemiBold" Foreground="#8B93A0"/>
+        <TextBlock x:Name="MasteryTitle" FontSize="16" FontWeight="SemiBold" Foreground="#E6E8EB"/>
+        <StackPanel x:Name="MasteryOptionsPanel" Spacing="6"/>
+        <Button x:Name="MasteryCancel" Content="Cancel" HorizontalAlignment="Right"/>
+      </StackPanel>
+    </Border>
+    </Grid>
+  </DockPanel>
+  <local:ImportOverlay x:Name="ImportPanel"/>
+  <local:DialogOverlay x:Name="Dialog"/>
+  <local:EngineSetupOverlay x:Name="EngineSetupPanel"/>
+  </Grid>
+</Window>

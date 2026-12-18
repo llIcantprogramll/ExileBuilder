@@ -1,0 +1,34 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ExileBuilder.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- ExileBuilder's amber is the accent: highlighted buttons, toggles, checkboxes, focus. -->
+        <ColorPaletteResources x:Key="Dark" Accent="#E8A33D" AltHigh="#0D1014" RegionColor="#12161C"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <!-- Highlighted buttons and on toggles: semi-bold dark text on amber reads clearly at any size. -->
+    <Style Selector="Button.accent">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="ToggleButton:checked">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Application.Styles>
+  <Application.Resources>
+    <!-- Dark text on amber, so highlighted buttons stay readable. -->
+    <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A1206"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1A1206"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A1206"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#F0B556"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#C9892A"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#1A1206"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#1A1206"/>
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#1A1206"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#1A1206"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#1A1206"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#1A1206"/>
+  </Application.Resources>
+</Application>
