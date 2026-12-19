@@ -892,7 +892,34 @@ local function describeItem(item)
 	for i, socket in ipairs(item.sockets or { }) do
 		sockets[#sockets + 1] = { color = socket.color, group = socket.group }
 	end
+	-- Armour pieces and shields: their defence type from the base (as the game's
+	-- base groups: Armour, Evasion, Energy Shield, hybrids, Ward), and the item's
+	-- defences with quality and mods (PoB's armourData).
+	local defence
+	local baseArmour = item.base and item.base.armour
+	if baseArmour then
+		local kinds, short = { }, { }
+		for _, k in ipairs({ { "ArmourBaseMin", "Armour", "AR" }, { "EvasionBaseMin", "Evasion", "EV" }, { "EnergyShieldBaseMin", "Energy Shield", "ES" }, { "WardBaseMin", "Ward", "WD" } }) do
+			if (baseArmour[k[1]] or 0) > 0 then
+				kinds[#kinds + 1] = k[2]
+				short[#short + 1] = k[3]
+			end
+		end
+		local data = item.armourData or { }
+		if #kinds > 0 then
+			defence = {
+				type = table.concat(kinds, "/"),
+				short = table.concat(short, "/"),
+				armour = (data.Armour or 0) > 0 and data.Armour or nil,
+				evasion = (data.Evasion or 0) > 0 and data.Evasion or nil,
+				energyShield = (data.EnergyShield or 0) > 0 and data.EnergyShield or nil,
+				ward = (data.Ward or 0) > 0 and data.Ward or nil,
+				block = (data.BlockChance or 0) > 0 and data.BlockChance or nil,
+			}
+		end
+	end
 	return {
+		defence = defence,
 		id = item.id,
 		name = item.title or item.name,
 		base = item.baseName,
@@ -941,7 +968,26 @@ methods["build.items"] = function()
 			}
 		end
 	end
-	return { slots = slots, useSecondWeaponSet = itemsTab.activeItemSet and itemsTab.activeItemSet.useSecondWeaponSet or nil }
+	-- Items saved in the build that no slot holds (an imported character's own item, say, when the
+	-- build author equipped a different one), with the gear slots each would fit.
+	local inUse = { }
+	for _, slot in pairs(itemsTab.slots) do
+		if slot.selItemId and slot.selItemId ~= 0 then inUse[slot.selItemId] = true end
+	end
+	local spare = { }
+	for _, itemId in ipairs(itemsTab.itemOrderList) do
+		local item = itemsTab.items[itemId]
+		if item and not inUse[itemId] then
+			local fits = { }
+			for _, slot in ipairs(itemsTab.orderedSlots) do
+				if not slot.nodeId and itemsTab:IsItemValidForSlot(item, slot.slotName) then
+					fits[#fits + 1] = slot.slotName
+				end
+			end
+			spare[#spare + 1] = { fits = fits, item = describeItem(item) }
+		end
+	end
+	return { slots = slots, spare = spare, useSecondWeaponSet = itemsTab.activeItemSet and itemsTab.activeItemSet.useSecondWeaponSet or nil }
 end
 
 -- The build's socket groups and gems, and which group is the main skill.
@@ -968,10 +1014,26 @@ methods["build.skills"] = function()
 			local effect = activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect
 			activeSkills[#activeSkills + 1] = effect and effect.name or "?"
 		end
+		-- The item the group is socketed in, and its sockets ("R-R-G B" style: dashes link).
+		local slotItem, slotSockets
+		local itemSlot = group.slot and build.itemsTab.slots[group.slot]
+		local item = itemSlot and build.itemsTab.items[itemSlot.selItemId]
+		if item then
+			slotItem = item.title or item.name
+			local parts, last = { }, nil
+			for _, socket in ipairs(item.sockets or { }) do
+				if last then parts[#parts + 1] = socket.group == last and "-" or " " end
+				parts[#parts + 1] = socket.color
+				last = socket.group
+			end
+			slotSockets = #parts > 0 and table.concat(parts) or nil
+		end
 		groups[#groups + 1] = {
 			index = index,
 			label = group.displayLabel or group.label,
 			slot = group.slot,
+			slotItem = slotItem,
+			slotSockets = slotSockets,
 			source = group.source,
 			enabled = group.enabled and true or false,
 			includeInFullDps = group.includeInFullDPS and true or false,
@@ -1166,10 +1228,29 @@ local function treeStateOf(build)
 	-- Each socketed jewel's radius (as PassiveTreeView's drawJewelRadius), and the
 	-- standard radii for an empty socket.
 	local jewelRadii = asObject()
+	local socketJewels = asObject()
 	if build.itemsTab then
 		for id, node in pairs(spec.nodes) do
 			if node.type == "Socket" then
 				local ok, _, jewel = pcall(build.itemsTab.GetSocketAndJewelForNodeID, build.itemsTab, id)
+				if ok and jewel then
+					-- What's socketed, for the socket's tooltip: name, base and its lines
+					-- (for cluster jewels: what the passives grant, and the notables).
+					local lines = { }
+					for _, list in ipairs({ jewel.enchantModLines or { }, jewel.implicitModLines or { }, jewel.explicitModLines or { } }) do
+						for _, modLine in ipairs(list) do
+							local text = jewel:CheckModLineVariant(modLine) and itemLib.formatModLine(modLine)
+							if text then lines[#lines + 1] = stripColours(text) end
+						end
+					end
+					socketJewels[tostring(id)] = {
+						name = jewel.title or jewel.name,
+						base = jewel.baseName,
+						rarity = jewel.rarity,
+						cluster = jewel.clusterJewel and true or nil,
+						lines = lines,
+					}
+				end
 				local radius = ok and jewel and jewel.jewelRadiusIndex and data.jewelRadius[jewel.jewelRadiusIndex]
 				if radius and not (jewel.base and jewel.base.subType == "Abyss") then
 					jewelRadii[tostring(id)] = { outer = radius.outer, inner = radius.inner, label = radius.label, jewel = jewel.title or jewel.name }
@@ -1216,6 +1297,7 @@ local function treeStateOf(build)
 		allocated = allocated,
 		jewels = jewels,
 		jewelRadii = jewelRadii,
+		socketJewels = socketJewels,
 		radii = radii,
 		clusterNodes = clusterNodes,
 		clusterLinks = clusterLinks,
@@ -1717,11 +1799,13 @@ methods["items.equip"] = function(params)
 	local itemsTab = currentBuild().itemsTab
 	local slot = itemsTab.slots[params.slot or ""]
 	if not slot then userError("Unknown item slot.") end
-	local item = parseItem(params.text, params.exact)
+	-- id: an item already saved in the build; text: a pasted one.
+	local item = params.id and itemsTab.items[params.id] or (not params.id and parseItem(params.text, params.exact))
+	if not item then userError("That item is no longer in the build.") end
 	if not itemsTab:IsItemValidForSlot(item, slot.slotName) then
 		userError("That item doesn't fit in " .. (slot.label or slot.slotName) .. ".")
 	end
-	itemsTab:AddItem(item, true)
+	if not params.id then itemsTab:AddItem(item, true) end
 	slot:SetSelItemId(item.id)
 	return afterItemChange()
 end

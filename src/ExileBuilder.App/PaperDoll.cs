@@ -204,6 +204,15 @@ public sealed class PaperDoll : Canvas
             };
             Grid.SetRow(nameBox, 1);
             content.Children.Add(nameBox);
+            if (item.Defence is { } defence)
+            {
+                // Its defence type (AR, EV, ES, AR/ES...) in the top corner.
+                var badge = ItemsView.DefenceBadge(defence, compact: true);
+                badge.HorizontalAlignment = HorizontalAlignment.Right;
+                badge.VerticalAlignment = VerticalAlignment.Top;
+                badge.Margin = new Thickness(0, 3, 3, 0);
+                content.Children.Add(badge);
+            }
         }
 
         var tile = new Border

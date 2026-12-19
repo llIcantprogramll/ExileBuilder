@@ -290,6 +290,10 @@ public sealed class EngineClient : IAsyncDisposable
     public Task<ItemChange> EquipItemAsync(string text, string slot, bool exact = false, CancellationToken ct = default) =>
         CallAsync<ItemChange>("items.equip", new { text, slot, exact }, ct);
 
+    /// <summary>Puts an item already saved in the build (by its id) into a slot.</summary>
+    public Task<ItemChange> EquipSavedItemAsync(int id, string slot, CancellationToken ct = default) =>
+        CallAsync<ItemChange>("items.equip", new { id, slot }, ct);
+
     /// <summary>Applies edits (anoint, enchant, corrupt, add or remove modifiers...) to an item's text.</summary>
     public Task<ItemEditResult> EditItemAsync(string text, IEnumerable<ItemEdit> ops, CancellationToken ct = default) =>
         CallAsync<ItemEditResult>("items.edit", new { text, ops = ops.ToArray() }, ct);

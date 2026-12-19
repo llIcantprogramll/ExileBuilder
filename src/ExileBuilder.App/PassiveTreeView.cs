@@ -61,10 +61,17 @@ public sealed class PassiveTreeView : Control
     private Point? _dragStart;
     private Vector _dragOffset;
 
+    /// <summary>Tooltips stay below this (the bar over the top of the tree).</summary>
+    public double TooltipTopInset { get; set; } = 8;
+
+    /// <summary>Tooltips stay above this much of the bottom (the points bar).</summary>
+    public double TooltipBottomInset { get; set; } = 62;
+
     private TreeData? _baseTree, _mergedTree;
     private string _clusterKey = "";
     private IReadOnlyDictionary<string, JewelRadius> _jewelRadii = new Dictionary<string, JewelRadius>();
     private IReadOnlyList<JewelRadius> _radii = [];
+    private IReadOnlyDictionary<string, SocketJewel> _socketJewels = new Dictionary<string, SocketJewel>();
 
     public PassiveTreeView()
     {
@@ -92,6 +99,7 @@ public sealed class PassiveTreeView : Control
         }
         tree = _mergedTree!;
         _jewelRadii = state.JewelRadii ?? new Dictionary<string, JewelRadius>();
+        _socketJewels = state.SocketJewels ?? new Dictionary<string, SocketJewel>();
         _radii = state.Radii ?? [];
         if (!ReferenceEquals(tree, _tree))
         {
@@ -782,6 +790,7 @@ public sealed class PassiveTreeView : Control
         {
             return $"{radius.Jewel}: {radius.Label} radius";
         }
+        if (_socketJewels.ContainsKey(node.Id.ToString())) return null; // a jewel without a radius (cluster, abyss...)
         return _radii.Count > 0 ? "Rings: " + string.Join(", ", _radii.Select(r => r.Label)) + " radius" : null;
     }
 
@@ -980,6 +989,35 @@ public sealed class PassiveTreeView : Control
         var subtitle = Text($"{TypeLabel(node)} · {(allocated ? "allocated" : "not allocated")}", typeface, 12, Palette.TextQuiet);
         var lines = (stats ?? []).Select(s => Text(s, typeface, 13, Palette.Text, 380)).ToList();
         var extra = new List<FormattedText>();
+        if (node.Type == "Socket" && _socketJewels.TryGetValue(node.Id.ToString(), out var jewel))
+        {
+            // The socketed jewel: name, base, then its lines. For a cluster jewel the passive it
+            // grants and its notables stand out, as in the game's tooltip.
+            var rarityColour = jewel.Rarity switch
+            {
+                "UNIQUE" => Color.Parse("#AF6025"),
+                "RARE" => Color.Parse("#E2D36B"),
+                "MAGIC" => Color.Parse("#8888FF"),
+                _ => Palette.Text,
+            };
+            lines.Add(Text(jewel.Name ?? jewel.Base ?? "Jewel", boldface, 13, rarityColour, 380));
+            if (jewel.Base is { } jewelBase && jewelBase != jewel.Name) lines.Add(Text(jewelBase, typeface, 12, Palette.TextQuiet, 380));
+            foreach (var line in jewel.Lines ?? [])
+            {
+                if (jewel.Cluster == true && line.StartsWith("1 Added Passive Skill is ", StringComparison.Ordinal) && !line.Contains("Jewel Socket"))
+                {
+                    lines.Add(Text("Notable: " + line["1 Added Passive Skill is ".Length..], boldface, 12.5, Color.Parse("#E8C26A"), 380));
+                }
+                else if (jewel.Cluster == true && line.StartsWith("Added Small Passive Skills", StringComparison.Ordinal))
+                {
+                    lines.Add(Text(line, typeface, 12.5, Color.Parse("#B9C7FF"), 380));
+                }
+                else
+                {
+                    lines.Add(Text(line, typeface, 12, Color.Parse("#8888FF"), 380));
+                }
+            }
+        }
         if (RadiusText(node) is { } radiusText)
         {
             lines.Add(Text(radiusText, typeface, 12, Color.Parse("#66FFCC"), 380));
@@ -1010,6 +1048,22 @@ public sealed class PassiveTreeView : Control
         }
 
         const double pad = 12;
+        // Keep it on screen below the tree's top bar: if PoB's list of stat changes is too long,
+        // show what fits and say how many more there are.
+        var bottom = size.Height - TooltipBottomInset;
+        var available = bottom - TooltipTopInset - 8;
+        double Height() => pad * 2 + title.Height + subtitle.Height + (lines.Count > 0 ? 8 : 0) + lines.Sum(l => l.Height + 2)
+            + (extra.Count > 0 ? 10 : 0) + extra.Sum(l => l.Height + 2);
+        if (Height() > available && extra.Count > 2)
+        {
+            var hidden = 0;
+            while (Height() > available - 20 && extra.Count > 2)
+            {
+                extra.RemoveAt(extra.Count - 1);
+                hidden++;
+            }
+            extra.Add(Text($"... and {hidden} more", typeface, 12, Palette.TextQuiet, 380));
+        }
         var width = Math.Max(title.Width, Math.Max(subtitle.Width, lines.Concat(extra).Select(l => l.Width).DefaultIfEmpty(0).Max())) + pad * 2;
         var height = pad * 2 + title.Height + subtitle.Height + (lines.Count > 0 ? 8 : 0) + lines.Sum(l => l.Height + 2)
             + (extra.Count > 0 ? 10 : 0) + extra.Sum(l => l.Height + 2);
@@ -1017,8 +1071,8 @@ public sealed class PassiveTreeView : Control
         var x = _tooltipOnLeft ? _hoverPoint.X - width - 18 : _hoverPoint.X + 18;
         if (x + width > size.Width - 8) x = _hoverPoint.X - width - 18;
         x = Math.Max(8, x);
-        var y = _hoverPoint.Y + 18;
-        if (y + height > size.Height - 8) y = Math.Max(8, size.Height - height - 8);
+        var y = Math.Max(TooltipTopInset, _hoverPoint.Y + 18);
+        if (y + height > bottom) y = Math.Max(TooltipTopInset, bottom - height);
 
         var box = new Rect(x, y, width, height);
         context.DrawRectangle(Palette.Brush(Color.FromArgb(240, 21, 26, 32)), new Pen(Palette.Brush(allocated ? Palette.AccentSoft : Palette.PanelBorder), 1), box, 6, 6);

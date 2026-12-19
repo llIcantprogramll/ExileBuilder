@@ -5,7 +5,13 @@ namespace ExileBuilder.Engine;
 /// <summary>The build's equipped items, slot by slot in PoB's order.</summary>
 public sealed record BuildItems(
     [property: JsonPropertyName("slots")] IReadOnlyList<EquippedItem> Slots,
-    [property: JsonPropertyName("useSecondWeaponSet")] bool? UseSecondWeaponSet);
+    [property: JsonPropertyName("useSecondWeaponSet")] bool? UseSecondWeaponSet,
+    [property: JsonPropertyName("spare")] IReadOnlyList<SpareItem>? Spare = null);
+
+/// <summary>An item saved in the build that no slot holds, and the gear slots it would fit.</summary>
+public sealed record SpareItem(
+    [property: JsonPropertyName("fits")] IReadOnlyList<string>? Fits,
+    [property: JsonPropertyName("item")] ItemInfo Item);
 
 public sealed record EquippedItem(
     [property: JsonPropertyName("slot")] string Slot,
@@ -33,7 +39,37 @@ public sealed record ItemInfo(
     [property: JsonPropertyName("crucible")] IReadOnlyList<ModLine>? Crucible,
     [property: JsonPropertyName("raw")] string? Raw,
     [property: JsonPropertyName("itemLevel")] int? ItemLevel = null,
-    [property: JsonPropertyName("affixes")] AffixCounts? Affixes = null);
+    [property: JsonPropertyName("affixes")] AffixCounts? Affixes = null,
+    [property: JsonPropertyName("defence")] ItemDefence? Defence = null);
+
+/// <summary>
+/// An armour piece's or shield's defence type from its base ("Armour", "Evasion/Energy Shield"...;
+/// Short is "AR", "EV/ES"...) and its defences with quality and mods.
+/// </summary>
+public sealed record ItemDefence(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("short")] string Short,
+    [property: JsonPropertyName("armour")] double? Armour,
+    [property: JsonPropertyName("evasion")] double? Evasion,
+    [property: JsonPropertyName("energyShield")] double? EnergyShield,
+    [property: JsonPropertyName("ward")] double? Ward,
+    [property: JsonPropertyName("block")] double? Block)
+{
+    /// <summary>"2,370 Armour · 37% block chance".</summary>
+    public string Values
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (Armour is > 0) parts.Add($"{Armour:N0} Armour");
+            if (Evasion is > 0) parts.Add($"{Evasion:N0} Evasion");
+            if (EnergyShield is > 0) parts.Add($"{EnergyShield:N0} Energy Shield");
+            if (Ward is > 0) parts.Add($"{Ward:N0} Ward");
+            if (Block is > 0) parts.Add($"{Block:0}% block chance");
+            return string.Join(" · ", parts);
+        }
+    }
+}
 
 /// <summary>
 /// A rare or magic item's prefixes and suffixes and how many it can have. Unknown counts
@@ -95,6 +131,8 @@ public sealed record SkillGroup(
     [property: JsonPropertyName("index")] int Index,
     [property: JsonPropertyName("label")] string? Label,
     [property: JsonPropertyName("slot")] string? Slot,
+    [property: JsonPropertyName("slotItem")] string? SlotItem,
+    [property: JsonPropertyName("slotSockets")] string? SlotSockets,
     [property: JsonPropertyName("source")] string? Source,
     [property: JsonPropertyName("enabled")] bool Enabled,
     [property: JsonPropertyName("includeInFullDps")] bool IncludeInFullDps,

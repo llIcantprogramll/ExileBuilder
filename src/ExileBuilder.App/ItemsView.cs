@@ -19,6 +19,7 @@ public interface IItemEditor
     Task<TradeSlots?> GetTradeSlotsAsync();
     Task<TradeQuery?> BuildTradeQueryAsync(TradeOptions options);
     Task UnequipItemAsync(string slot);
+    Task EquipSavedItemAsync(int id, string slot);
     Task<string?> ReadClipboardTextAsync();
     Task<UniqueDatabase?> GetUniqueDatabaseAsync();
     Task<UniqueRanking?> RankUniquesAsync(IEnumerable<string> names, string stat);
@@ -230,6 +231,52 @@ public sealed class ItemsView : ScrollViewer
             AddSection(_sections, title, slots, used, editor);
         }
         AddSection(_sections, "Other", items.Slots.Where(s => !used.Contains(s)).ToList(), used, editor);
+        AddSpareSection(items.Spare, editor);
+    }
+
+    /// <summary>
+    /// Items saved in the build that aren't equipped. Path of Building lists these on the right of its
+    /// Items tab: an imported character's own gear often ends up here when the build's author swapped
+    /// in a different (often planned or crafted) item.
+    /// </summary>
+    private void AddSpareSection(IReadOnlyList<SpareItem>? spare, IItemEditor? editor)
+    {
+        if (spare is not { Count: > 0 }) return;
+        _sections.Children.Add(new TextBlock
+        {
+            Text = $"SAVED IN THE BUILD, NOT EQUIPPED ({spare.Count})",
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.Brush(Palette.TextQuiet),
+            Margin = new Thickness(2, 14, 0, 0),
+        });
+        _sections.Children.Add(new TextBlock
+        {
+            Text = "These items are in the build but no slot holds them, so they don't count in the stats. Equip one to swap it in (you can undo this).",
+            FontSize = 12,
+            Foreground = Palette.Brush(Palette.TextQuiet),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(2, 0, 0, 4),
+        });
+        var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
+        foreach (var entry in spare)
+        {
+            var card = ItemCard(new EquippedItem("Not equipped", "Not equipped", null, null, entry.Item), null);
+            if (editor is not null && entry.Fits is { Count: > 0 } fits
+                && card.Child is StackPanel { Children.Count: 2 } panel && panel.Children[1] is StackPanel body)
+            {
+                var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+                foreach (var slot in fits)
+                {
+                    var button = new Button { Content = $"Equip in {slot}", FontSize = 11.5, Padding = new Thickness(8, 2), Margin = new Thickness(0, 0, 4, 4) };
+                    button.Click += async (_, _) => { button.IsEnabled = false; await editor.EquipSavedItemAsync(entry.Item.Id, slot); };
+                    row.Children.Add(button);
+                }
+                body.Children.Add(row);
+            }
+            wrap.Children.Add(card);
+        }
+        _sections.Children.Add(wrap);
     }
 
     /// <summary>Clears the pasted item and its preview (after equipping, or when a new build loads).</summary>
@@ -610,6 +657,43 @@ public sealed class ItemsView : ScrollViewer
         return grid;
     }
 
+    /// <summary>A small badge with an armour piece's defence type, such as "Armour/Energy Shield".</summary>
+    internal static Border DefenceBadge(ItemDefence defence, bool compact = false)
+    {
+        var colour = DefenceColour(defence.Short);
+        var badge = new Border
+        {
+            Background = Palette.Brush(Color.FromArgb(48, colour.R, colour.G, colour.B)),
+            BorderBrush = Palette.Brush(Color.FromArgb(110, colour.R, colour.G, colour.B)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = compact ? new Thickness(3, 0) : new Thickness(6, 1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock
+            {
+                Text = compact ? defence.Short : defence.Type,
+                FontSize = compact ? 8.5 : 11,
+                FontWeight = FontWeight.SemiBold,
+                Foreground = Palette.Brush(colour),
+            },
+        };
+        ToolTip.SetTip(badge, defence.Type + (defence.Values is { Length: > 0 } v ? "\n" + v : ""));
+        return badge;
+    }
+
+    // Strength/dexterity/intelligence colours, as the game uses for these bases; hybrids blend.
+    private static Color DefenceColour(string kind) => kind switch
+    {
+        "AR" => Color.Parse("#D9735B"),
+        "EV" => Color.Parse("#7FC97A"),
+        "ES" => Color.Parse("#6FA8E8"),
+        "WD" => Color.Parse("#D8B25A"),
+        "AR/EV" => Color.Parse("#C9A055"),
+        "AR/ES" => Color.Parse("#B88AC9"),
+        "EV/ES" => Color.Parse("#6FC4C0"),
+        _ => Color.Parse("#C9CED6"),
+    };
+
     internal static Border ItemCard(EquippedItem slot, IItemEditor? editor, Action<EquippedItem>? onEdit = null)
     {
         var item = slot.Item;
@@ -639,6 +723,17 @@ public sealed class ItemsView : ScrollViewer
         if (item.Base is { } baseName && baseName != item.Name)
         {
             header.Children.Add(new TextBlock { Text = baseName, Foreground = Palette.Brush(Palette.Text), FontSize = 12 });
+        }
+        if (item.Defence is { } defence)
+        {
+            // The base's defence type (as the game groups bases), then the item's defences.
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 3, 0, 0) };
+            line.Children.Add(DefenceBadge(defence));
+            if (defence.Values is { Length: > 0 } values)
+            {
+                line.Children.Add(new TextBlock { Text = values, Foreground = Palette.Brush(Palette.Text), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+            }
+            header.Children.Add(line);
         }
 
         var body = new StackPanel { Spacing = 2, Margin = new Thickness(12, 8, 12, 12) };

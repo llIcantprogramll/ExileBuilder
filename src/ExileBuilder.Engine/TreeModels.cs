@@ -62,8 +62,17 @@ public sealed record TreeState(
     [property: JsonPropertyName("ascendancyIds")] IReadOnlyList<string>? AscendancyIds = null,
     [property: JsonPropertyName("jewelRadii")] IReadOnlyDictionary<string, JewelRadius>? JewelRadii = null,
     [property: JsonPropertyName("radii")] IReadOnlyList<JewelRadius>? Radii = null,
+    [property: JsonPropertyName("socketJewels")] IReadOnlyDictionary<string, SocketJewel>? SocketJewels = null,
     [property: JsonPropertyName("clusterNodes")] IReadOnlyList<TreeNode>? ClusterNodes = null,
     [property: JsonPropertyName("clusterLinks")] IReadOnlyList<TreeLink>? ClusterLinks = null);
+
+/// <summary>The jewel in a socket: its name, base and lines (for cluster jewels: the passives it adds and the notables).</summary>
+public sealed record SocketJewel(
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("base")] string? Base,
+    [property: JsonPropertyName("rarity")] string? Rarity,
+    [property: JsonPropertyName("cluster")] bool? Cluster,
+    [property: JsonPropertyName("lines")] IReadOnlyList<string>? Lines);
 
 /// <summary>A jewel's radius in tree units (inner is non-zero for ring-shaped radii such as Thread of Hope).</summary>
 public sealed record JewelRadius(

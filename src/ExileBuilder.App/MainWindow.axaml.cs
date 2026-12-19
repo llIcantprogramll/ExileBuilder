@@ -55,6 +55,11 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
         CharacterPanel.FitButton.Click += (_, _) => TreeView.FitWholeTree();
         CharacterPanel.ShowArtChanged += ShowTreeArt;
         CharacterPanel.NodePowerChosen += _ => RestartNodePower();
+        // Tree tooltips stay below the bar over the tree.
+        CharacterPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == BoundsProperty) TreeView.TooltipTopInset = CharacterPanel.Bounds.Bottom + 8;
+        };
         TimelessButton.Click += async (_, _) =>
         {
             if (CurrentSummary is null) return;
@@ -1329,6 +1334,9 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
         catch (EngineException ex) { SetStatus(FirstLine(ex.Message), error: true); return null; }
         finally { _engineLock.Release(); }
     }
+
+    public Task EquipSavedItemAsync(int id, string slot) =>
+        ApplyItemChangeAsync(e => e.EquipSavedItemAsync(id, slot), $"Equipped in {slot}");
 
     public Task UnequipItemAsync(string slot) =>
         ApplyItemChangeAsync(e => e.UnequipItemAsync(slot), $"Removed the item in {slot}");

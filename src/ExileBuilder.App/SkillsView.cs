@@ -68,15 +68,72 @@ public sealed class SkillsView : ScrollViewer
         {
             root.Children.Add(new TextBlock { Text = "This build has no socket groups yet.", Foreground = Palette.Brush(Palette.TextQuiet), Margin = new Thickness(2, 8) });
         }
-        var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
-        foreach (var group in skills.Groups.OrderByDescending(g => g.IsMain))
+        // Grouped by the item the gems are socketed in, in equipment order.
+        foreach (var section in skills.Groups
+            .GroupBy(g => g.Slot ?? (g.Source is not null ? "~granted" : "~none"))
+            .OrderBy(g => SlotOrder(g.Key)))
         {
-            wrap.Children.Add(GroupCard(group, editor));
+            root.Children.Add(SectionHeader(section.Key, section.First()));
+            var wrap = new WrapPanel { Orientation = Orientation.Horizontal };
+            foreach (var group in section.OrderByDescending(g => g.IsMain)) wrap.Children.Add(GroupCard(group, editor));
+            root.Children.Add(wrap);
         }
-        root.Children.Add(wrap);
         Content = root;
         // Keep the scroll position when the list is rebuilt after an edit.
         Avalonia.Threading.Dispatcher.UIThread.Post(() => Offset = scroll, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
+
+    private static readonly string[] EquipmentOrder =
+        ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt", "Weapon 1 Swap", "Weapon 2 Swap"];
+
+    private static int SlotOrder(string slot) => slot switch
+    {
+        "~granted" => 200,
+        "~none" => 300,
+        _ => Array.IndexOf(EquipmentOrder, slot) is var i and >= 0 ? i : 100,
+    };
+
+    /// <summary>"BODY ARMOUR  Rift Keep   R-W-W-B-W W  (5-link)".</summary>
+    private static Control SectionHeader(string slot, SkillGroup first)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(2, 12, 0, 2) };
+        var title = slot switch
+        {
+            "~granted" => "GRANTED BY ITEMS",
+            "~none" => "NOT IN AN ITEM",
+            _ => slot.ToUpperInvariant(),
+        };
+        row.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = Palette.Brush(Palette.Accent), VerticalAlignment = VerticalAlignment.Center });
+        if (first.SlotItem is { } item)
+        {
+            row.Children.Add(new TextBlock { Text = item, FontSize = 12.5, Foreground = Palette.Brush(Palette.Text), VerticalAlignment = VerticalAlignment.Center });
+        }
+        if (first.SlotSockets is { } sockets)
+        {
+            var text = new TextBlock { FontSize = 12.5, FontFamily = new FontFamily("Consolas, Menlo, monospace"), VerticalAlignment = VerticalAlignment.Center };
+            foreach (var c in sockets)
+            {
+                text.Inlines!.Add(new Avalonia.Controls.Documents.Run(c.ToString())
+                {
+                    Foreground = Palette.Brush(c switch
+                    {
+                        'R' => Color.Parse("#E0605A"),
+                        'G' => Color.Parse("#6CC46A"),
+                        'B' => Color.Parse("#5C9BE8"),
+                        'W' => Color.Parse("#E6E6E6"),
+                        'A' => Color.Parse("#8A8F99"),
+                        _ => Palette.TextQuiet,
+                    }),
+                });
+            }
+            row.Children.Add(text);
+            var links = sockets.Split(' ').Max(part => part.Split('-').Length);
+            if (links > 1)
+            {
+                row.Children.Add(new TextBlock { Text = $"{links}-link", FontSize = 11.5, Foreground = Palette.Brush(Palette.TextQuiet), VerticalAlignment = VerticalAlignment.Center });
+            }
+        }
+        return row;
     }
 
     private static Control GroupCard(SkillGroup group, ISkillEditor editor)
@@ -93,7 +150,6 @@ public sealed class SkillsView : ScrollViewer
             TextWrapping = TextWrapping.Wrap,
         });
         var where = new List<string>();
-        if (group.Slot is { } slot) where.Add(slot);
         if (!editable) where.Add("granted by an item");
         if (where.Count > 0)
         {
