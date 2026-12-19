@@ -13,6 +13,8 @@ mkdir -p "$app"
 # Both executables self-contained into one folder (they share the runtime files).
 dotnet publish "$root/src/ExileBuilder.App" -c Release -r win-x64 --self-contained -p:Version="$version" -p:DebugType=none -o "$app"
 dotnet publish "$root/src/ExileBuilder.EngineHost" -c Release -r win-x64 --self-contained -p:DebugType=none -o "$app"
+# Velopack needs zstd to build the small update packages (deltas) on Linux.
+if [[ "$(uname -s)" == Linux ]] && ! command -v zstd >/dev/null; then echo "Install zstd first (sudo apt install zstd)"; exit 1; fi
 vpk_cmd=(vpk)
 if [[ "$(uname -s)" != MINGW* && "$(uname -s)" != MSYS* ]]; then vpk_cmd=(vpk "[win]"); fi
 "${vpk_cmd[@]}" pack \
