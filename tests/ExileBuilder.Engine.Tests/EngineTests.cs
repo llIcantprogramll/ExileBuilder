@@ -25,6 +25,24 @@ public class BuildCodeTests
         Assert.Equal(Xml, BuildCode.Decode("  " + code + "\r\n"));
     }
 
+    [Theory]
+    [InlineData("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding2>\n\t<Build level=\"90\"/>", Game.Poe2)]
+    [InlineData("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PathOfBuilding>\n\t<Build level=\"90\"/>", Game.Poe1)]
+    [InlineData("<PathOfBuilding><Build/></PathOfBuilding>", Game.Poe1)]
+    public void Game_FromBuildXml(string xml, Game expected)
+    {
+        Assert.Equal(expected, GameInfo.FromXml(xml));
+    }
+
+    [Fact]
+    public void Game_EnginePinsAndFolders()
+    {
+        Assert.Equal("PathOfBuilding-PoE2", Game.Poe2.EngineFolderName());
+        Assert.Equal("https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/archive/refs/tags/v0.27.0.zip", EngineSetup.DownloadUrl("v0.27.0", Game.Poe2));
+        Assert.Equal("https://github.com/PathOfBuildingCommunity/PathOfBuilding/archive/refs/tags/v2.69.1.zip", EngineSetup.DownloadUrl("v2.69.1"));
+        Assert.EndsWith(Path.Combine("ExileBuilder", "engine", "PathOfBuilding-PoE2"), EngineSetup.UserEngineDirectoryFor(Game.Poe2));
+    }
+
     [Fact]
     public void Decode_RejectsNonsense()
     {
@@ -35,6 +53,12 @@ public class BuildCodeTests
     [InlineData("https://pobb.in/abc123", "https://pobb.in/abc123/raw")]
     [InlineData("https://pobb.in/abc123/", "https://pobb.in/abc123/raw")]
     [InlineData("https://pastebin.com/XyZ987", "https://pastebin.com/raw/XyZ987")]
+    [InlineData("https://poe.ninja/poe2/pob/1a2b", "https://poe.ninja/poe2/pob/raw/1a2b")]
+    [InlineData("https://poe2.ninja/pob/1a2b", "https://poe.ninja/poe2/pob/raw/1a2b")]
+    [InlineData("https://poe.ninja/pob/9z", "https://poe.ninja/pob/raw/9z")]
+    [InlineData("https://pob.codes/b/Ab_c-1", "https://api.pob.codes/Ab_c-1/raw")]
+    [InlineData("https://maxroll.gg/poe2/pob/xy12", "https://maxroll.gg/poe2/api/pob/xy12")]
+    [InlineData("https://poe2db.tw/pob/77", "https://poe2db.tw/pob/77/raw")]
     public void RawLinkFor_SupportedSites(string link, string expected)
     {
         Assert.Equal(new Uri(expected), BuildCode.RawLinkFor(link));
@@ -43,6 +67,7 @@ public class BuildCodeTests
     [Theory]
     [InlineData("eNrtfQ")]
     [InlineData("https://example.com/build")]
+    [InlineData("https://poe.ninja/builds")]
     [InlineData("C:\\builds\\my build.xml")]
     public void RawLinkFor_OtherInput_ReturnsNull(string input)
     {

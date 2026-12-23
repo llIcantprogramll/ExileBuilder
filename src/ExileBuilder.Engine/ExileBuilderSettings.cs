@@ -16,6 +16,12 @@ public sealed class ExileBuilderSettings
     /// <summary>Where builds are listed and saved (null: the folder PoB uses).</summary>
     public string? BuildsFolder { get; set; }
 
+    /// <summary>The game to open with ("poe1" or "poe2") without asking; null: ask each time ExileBuilder starts.</summary>
+    public string? StartGame { get; set; }
+
+    /// <summary>The game chosen last time ("poe1" or "poe2"), highlighted on the start screen.</summary>
+    public string? LastGame { get; set; }
+
     /// <summary>Show PoB's passive tree pictures when a build opens (off: plain circles).</summary>
     public bool ShowTreeArt { get; set; } = true;
 

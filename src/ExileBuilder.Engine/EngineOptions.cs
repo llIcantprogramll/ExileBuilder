@@ -49,7 +49,10 @@ public sealed class EngineOptions
     /// Finds the ExileBuilder folder layout (engine/bridge.lua and engine/PathOfBuilding)
     /// by walking up from <paramref name="startDirectory"/>, or from EXILEBUILDER_ROOT if set.
     /// </summary>
-    public static EngineOptions Locate(string? startDirectory = null)
+    public static EngineOptions Locate(string? startDirectory = null) => Locate(startDirectory, Game.Poe1);
+
+    /// <summary>As <see cref="Locate(string?)"/>, for the game's Path of Building.</summary>
+    public static EngineOptions Locate(string? startDirectory, Game game)
     {
         var root = Environment.GetEnvironmentVariable("EXILEBUILDER_ROOT");
         if (string.IsNullOrEmpty(root))
@@ -69,7 +72,7 @@ public sealed class EngineOptions
         string? pob = null;
         for (var dir = new DirectoryInfo(root); dir is not null; dir = dir.Parent)
         {
-            var candidate = Path.Combine(dir.FullName, "engine", "PathOfBuilding");
+            var candidate = Path.Combine(dir.FullName, "engine", game.EngineFolderName());
             if (Directory.Exists(Path.Combine(candidate, "src")))
             {
                 pob = candidate;
@@ -77,10 +80,12 @@ public sealed class EngineOptions
             }
         }
         // An installed ExileBuilder keeps PoB in the user's local app data (EngineSetup).
-        var pinned = EngineSetup.PinnedVersion(Path.Combine(root, "engine"));
+        var pinned = EngineSetup.PinnedVersion(Path.Combine(root, "engine"), game);
         if (pob is null)
         {
-            foreach (var user in new[] { EngineSetup.UserEngineDirectory }.Concat(EngineSetup.LegacyEngineDirectories))
+            var places = new[] { EngineSetup.UserEngineDirectoryFor(game) }.AsEnumerable();
+            if (game == Game.Poe1) places = places.Concat(EngineSetup.LegacyEngineDirectories);
+            foreach (var user in places)
             {
                 if (pob is null && Directory.Exists(Path.Combine(user, "src")) && EngineSetup.InstalledVersion(user) == pinned) pob = user;
             }
@@ -88,7 +93,9 @@ public sealed class EngineOptions
         if (pob is null)
         {
             throw new EngineMissingException(pinned, Path.Combine(root, "engine"),
-                $"Path of Building's engine ({pinned}) isn't downloaded yet.");
+                game == Game.Poe2
+                    ? $"Path of Building for Path of Exile 2 ({pinned}) isn't downloaded yet."
+                    : $"Path of Building's engine ({pinned}) isn't downloaded yet.", game);
         }
 
         return new EngineOptions
@@ -101,8 +108,9 @@ public sealed class EngineOptions
 }
 
 /// <summary>PoB isn't set up yet: ExileBuilder can download it (EngineSetup).</summary>
-public sealed class EngineMissingException(string version, string engineFolder, string message) : EngineException(message)
+public sealed class EngineMissingException(string version, string engineFolder, string message, Game game = Game.Poe1) : EngineException(message)
 {
+    public Game Game { get; } = game;
     public string Version { get; } = version;
     public string EngineFolder { get; } = engineFolder;
 }

@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ExileBuilder</AssemblyName>
     <RootNamespace>ExileBuilder.App</RootNamespace>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
     <ApplicationIcon>Assets\exilebuilder.ico</ApplicationIcon>
     <Product>ExileBuilder</Product>
     <Company>ExileBuilder contributors</Company>
@@ -16,7 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The engine scripts, licences and notices ship next to ExileBuilder.exe. -->
-    <None Include="..\..\engine\bridge.lua;..\..\engine\natives.lua;..\..\engine\reference.lua;..\..\engine\pob-version.txt" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\engine\bridge.lua;..\..\engine\natives.lua;..\..\engine\reference.lua;..\..\engine\pob-version.txt;..\..\engine\pob2-version.txt" Link="engine\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

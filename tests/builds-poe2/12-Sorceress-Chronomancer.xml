@@ -1,0 +1,846 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build ascendClassName="Chronomancer" characterLevelAutoMode="false" className="Sorceress" level="85" mainSocketGroup="2" targetVersion="0_1" viewMode="TREE">
+		<PlayerStat stat="AverageDamage" value="0"/>
+		<PlayerStat stat="AverageBurstDamage" value="0"/>
+		<PlayerStat stat="Speed" value="0.47842105263158"/>
+		<PlayerStat stat="PreEffectiveCritChance" value="6.25"/>
+		<PlayerStat stat="CritChance" value="100"/>
+		<PlayerStat stat="CritMultiplier" value="1.09"/>
+		<PlayerStat stat="HitChance" value="100"/>
+		<PlayerStat stat="TotalDPS" value="0"/>
+		<PlayerStat stat="TotalDot" value="0"/>
+		<PlayerStat stat="TotalDotDPS" value="0"/>
+		<PlayerStat stat="CullingDPS" value="0"/>
+		<PlayerStat stat="ReservationDPS" value="0"/>
+		<PlayerStat stat="CombinedAvg" value="0"/>
+		<PlayerStat stat="ManaCost" value="115"/>
+		<PlayerStat stat="ManaPercentCost" value="0"/>
+		<PlayerStat stat="ManaPerSecondCost" value="55.018421052632"/>
+		<PlayerStat stat="ManaPercentPerSecondCost" value="0"/>
+		<PlayerStat stat="LifeCost" value="0"/>
+		<PlayerStat stat="LifePercentCost" value="0"/>
+		<PlayerStat stat="LifePerSecondCost" value="0"/>
+		<PlayerStat stat="LifePercentPerSecondCost" value="0"/>
+		<PlayerStat stat="ESCost" value="0"/>
+		<PlayerStat stat="ESPercentCost" value="0"/>
+		<PlayerStat stat="ESPerSecondCost" value="0"/>
+		<PlayerStat stat="ESPercentPerSecondCost" value="0"/>
+		<PlayerStat stat="WardCost" value="0"/>
+		<PlayerStat stat="WardPercentCost" value="0"/>
+		<PlayerStat stat="WardPerSecondCost" value="0"/>
+		<PlayerStat stat="RageCost" value="0"/>
+		<PlayerStat stat="SoulCost" value="0"/>
+		<PlayerStat stat="Str" value="93"/>
+		<PlayerStat stat="ReqStr" value="196"/>
+		<PlayerStat stat="Dex" value="33"/>
+		<PlayerStat stat="ReqDex" value="45"/>
+		<PlayerStat stat="Int" value="41"/>
+		<PlayerStat stat="ReqInt" value="196"/>
+		<PlayerStat stat="Devotion" value="0"/>
+		<PlayerStat stat="Tribute" value="0"/>
+		<PlayerStat stat="TotalEHP" value="1824.4364173137"/>
+		<PlayerStat stat="PhysicalMaximumHitTaken" value="2072"/>
+		<PlayerStat stat="LightningMaximumHitTaken" value="2412"/>
+		<PlayerStat stat="FireMaximumHitTaken" value="1437"/>
+		<PlayerStat stat="ColdMaximumHitTaken" value="1299"/>
+		<PlayerStat stat="ChaosMaximumHitTaken" value="1886"/>
+		<PlayerStat stat="MainHandAccuracy" value="1452"/>
+		<PlayerStat stat="Nightguard" value="0"/>
+		<PlayerStat stat="ReservedNightguard" value="0"/>
+		<PlayerStat stat="Spirit" value="0"/>
+		<PlayerStat stat="SpiritUnreserved" value="-30"/>
+		<PlayerStat stat="Life" value="1222"/>
+		<PlayerStat stat="Spec:LifeInc" value="0"/>
+		<PlayerStat stat="LifeUnreserved" value="1222"/>
+		<PlayerStat stat="LifeRecoverable" value="1222"/>
+		<PlayerStat stat="LifeUnreservedPercent" value="100"/>
+		<PlayerStat stat="LifeRegenRecovery" value="0"/>
+		<PlayerStat stat="LifeLeechGainPerHit" value="0"/>
+		<PlayerStat stat="LifeLeechAmountTotal" value="0"/>
+		<PlayerStat stat="LifeLeechDuration" value="1"/>
+		<PlayerStat stat="Mana" value="532"/>
+		<PlayerStat stat="Spec:ManaInc" value="0"/>
+		<PlayerStat stat="ManaUnreserved" value="532"/>
+		<PlayerStat stat="ManaUnreservedPercent" value="100"/>
+		<PlayerStat stat="ManaRegenRecovery" value="38.3"/>
+		<PlayerStat stat="ManaLeechGainPerHit" value="0"/>
+		<PlayerStat stat="ManaLeechAmountTotal" value="0"/>
+		<PlayerStat stat="ManaLeechDuration" value="1"/>
+		<PlayerStat stat="EnergyShield" value="196"/>
+		<PlayerStat stat="EnergyShieldRecoveryCap" value="196"/>
+		<PlayerStat stat="Spec:EnergyShieldInc" value="0"/>
+		<PlayerStat stat="EnergyShieldRegenRecovery" value="0"/>
+		<PlayerStat stat="EnergyShieldLeechGainPerHit" value="0"/>
+		<PlayerStat stat="EnergyShieldLeechAmountTotal" value="0"/>
+		<PlayerStat stat="EnergyShieldLeechDuration" value="1"/>
+		<PlayerStat stat="Ward" value="0"/>
+		<PlayerStat stat="WardRegenRecovery" value="0"/>
+		<PlayerStat stat="RageRegenRecovery" value="0"/>
+		<PlayerStat stat="Evasion" value="1384"/>
+		<PlayerStat stat="Spec:EvasionInc" value="0"/>
+		<PlayerStat stat="EvadeChance" value="13"/>
+		<PlayerStat stat="MeleeEvadeChance" value="13"/>
+		<PlayerStat stat="ProjectileEvadeChance" value="13"/>
+		<PlayerStat stat="SpellEvadeChance" value="13"/>
+		<PlayerStat stat="SpellProjectileEvadeChance" value="13"/>
+		<PlayerStat stat="DeflectionRating" value="0"/>
+		<PlayerStat stat="DeflectChance" value="0"/>
+		<PlayerStat stat="Armour" value="479"/>
+		<PlayerStat stat="Spec:ArmourInc" value="0"/>
+		<PlayerStat stat="PhysicalDamageReduction" value="5"/>
+		<PlayerStat stat="EffectiveBlockChance" value="0"/>
+		<PlayerStat stat="EffectiveSpellBlockChance" value="0"/>
+		<PlayerStat stat="AttackDodgeChance" value="0"/>
+		<PlayerStat stat="SpellDodgeChance" value="0"/>
+		<PlayerStat stat="EffectiveSpellSuppressionChance" value="0"/>
+		<PlayerStat stat="FireResist" value="-41"/>
+		<PlayerStat stat="FireResistOverCap" value="0"/>
+		<PlayerStat stat="ColdResist" value="-56"/>
+		<PlayerStat stat="ColdResistOverCap" value="0"/>
+		<PlayerStat stat="LightningResist" value="19"/>
+		<PlayerStat stat="LightningResistOverCap" value="0"/>
+		<PlayerStat stat="ChaosResist" value="0"/>
+		<PlayerStat stat="ChaosResistOverCap" value="0"/>
+		<PlayerStat stat="EffectiveMovementSpeedMod" value="0.97"/>
+		<PlayerStat stat="PresenceRadiusMetres" value="3.4"/>
+		<PlayerStat stat="FullDPS" value="0"/>
+		<PlayerStat stat="FullDotDPS" value="0"/>
+		<PlayerStat stat="PowerCharges" value="0"/>
+		<PlayerStat stat="PowerChargesMax" value="3"/>
+		<PlayerStat stat="FrenzyCharges" value="0"/>
+		<PlayerStat stat="FrenzyChargesMax" value="4"/>
+		<PlayerStat stat="EnduranceCharges" value="0"/>
+		<PlayerStat stat="EnduranceChargesMax" value="3"/>
+		<Buffs buffList="" combatList="" curseList=""/>
+		<TimelessData devotionVariant1="1" devotionVariant2="1" searchList="" searchListFallback=""/>
+	</Build>
+	<Calcs>
+		<Input name="misc_buffMode" string="EFFECTIVE"/>
+		<Input name="skill_number" number="1"/>
+		<Section collapsed="false" id="SkillSelect" subsection="ViewSkillDetails"/>
+		<Section collapsed="false" id="HitDamage" subsection="SkillHitDamage"/>
+		<Section collapsed="false" id="Warcries" subsection="EmpoweredStats"/>
+		<Section collapsed="false" id="Dot" subsection="SkillDamageoverTime"/>
+		<Section collapsed="false" id="Speed" subsection="AttackCastRate"/>
+		<Section collapsed="false" id="Crit" subsection="Crits"/>
+		<Section collapsed="false" id="Impale" subsection="Impale"/>
+		<Section collapsed="false" id="SkillTypeStats" subsection="SkilltypespecificStats"/>
+		<Section collapsed="false" id="HitChance" subsection="Accuracy"/>
+		<Section collapsed="false" id="Bleed" subsection="Bleed"/>
+		<Section collapsed="false" id="Poison" subsection="Poison"/>
+		<Section collapsed="false" id="Ignite" subsection="Ignite"/>
+		<Section collapsed="false" id="Decay" subsection="Decay"/>
+		<Section collapsed="false" id="DecayDebuff" subsection="DecayDebuff"/>
+		<Section collapsed="false" id="LeechGain" subsection="LeechGainonHit"/>
+		<Section collapsed="false" id="EleAilments" subsection="NonDamagingAilments"/>
+		<Section collapsed="false" id="MiscEffects" subsection="OtherEffects"/>
+		<Section collapsed="false" id="Attributes" subsection="Attributes"/>
+		<Section collapsed="false" id="Life" subsection="Life"/>
+		<Section collapsed="false" id="Mana" subsection="Mana"/>
+		<Section collapsed="false" id="Spirit" subsection="Spirit"/>
+		<Section collapsed="false" id="EnergyShield" subsection="EnergyShield"/>
+		<Section collapsed="false" id="Ward" subsection="RunicWard"/>
+		<Section collapsed="false" id="Resist" subsection="Resists"/>
+		<Section collapsed="false" id="Armour" subsection="Armour"/>
+		<Section collapsed="false" id="Evasion" subsection="Evasion"/>
+		<Section collapsed="false" id="DamageAvoidance" subsection="DamageAvoidance"/>
+		<Section collapsed="false" id="DamageAvoidance" subsection="Block"/>
+		<Section collapsed="false" id="DamageAvoidance" subsection="Dodge"/>
+		<Section collapsed="false" id="DamageAvoidance" subsection="Deflection"/>
+		<Section collapsed="false" id="Flasks" subsection="Flasks"/>
+		<Section collapsed="true" id="Flasks" subsection="UtilityFlasks"/>
+		<Section collapsed="true" id="Flasks" subsection="LifeFlasks"/>
+		<Section collapsed="true" id="Flasks" subsection="ManaFlasks"/>
+		<Section collapsed="true" id="Flasks" subsection="Charms"/>
+		<Section collapsed="true" id="Rage" subsection="Rage"/>
+		<Section collapsed="true" id="Charges" subsection="Charges"/>
+		<Section collapsed="true" id="Charges" subsection="Endurance"/>
+		<Section collapsed="true" id="Charges" subsection="Frenzy"/>
+		<Section collapsed="true" id="Charges" subsection="Power"/>
+		<Section collapsed="false" id="MiscDefences" subsection="OtherDefences"/>
+		<Section collapsed="false" id="MiscDefences" subsection="StunDuration"/>
+		<Section collapsed="true" id="MiscDefences" subsection="OtherAvoidance"/>
+		<Section collapsed="true" id="MiscDefences" subsection="OtherAilmentDefences"/>
+		<Section collapsed="false" id="DamageTaken" subsection="DamageTaken"/>
+		<Section collapsed="false" id="DamageTaken" subsection="DamagingHits"/>
+		<Section collapsed="false" id="DamageTaken" subsection="EffectiveHealthPool"/>
+		<Section collapsed="false" id="DamageTaken" subsection="MaximumHitTaken"/>
+		<Section collapsed="true" id="DamageTaken" subsection="RecoupandHitTakenOverTime"/>
+		<Section collapsed="false" id="DamageTaken" subsection="DotsandBuildDegens"/>
+		<Section collapsed="true" id="DamageTaken" subsection="EnemyDegens"/>
+	</Calcs>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1">
+			<Placeholder name="ChillStacks" number="1"/>
+			<Placeholder name="ScorchStacks" number="1"/>
+			<Placeholder name="ShockStacks" number="1"/>
+			<Placeholder name="demonFormStacks" number="10"/>
+			<Placeholder name="enemyArmour" number="8063"/>
+			<Placeholder name="enemyChaosDamage" number="386"/>
+			<Placeholder name="enemyChaosResist" number="0"/>
+			<Placeholder name="enemyColdDamage" number="965"/>
+			<Placeholder name="enemyColdPen" number="3"/>
+			<Placeholder name="enemyColdResist" number="50"/>
+			<Placeholder name="enemyCritChance" number="5"/>
+			<Placeholder name="enemyCritDamage" number="30"/>
+			<Placeholder name="enemyCriticalWeaknessStacks" number="10"/>
+			<Placeholder name="enemyDamageRollRange" number="70"/>
+			<Placeholder name="enemyDistance" number="20"/>
+			<Placeholder name="enemyEvasion" number="1175"/>
+			<Placeholder name="enemyFireDamage" number="965"/>
+			<Placeholder name="enemyFirePen" number="3"/>
+			<Placeholder name="enemyFireResist" number="50"/>
+			<Placeholder name="enemyLevel" number="82"/>
+			<Placeholder name="enemyLightningDamage" number="965"/>
+			<Placeholder name="enemyLightningPen" number="3"/>
+			<Placeholder name="enemyLightningResist" number="50"/>
+			<Placeholder name="enemyPhysicalDamage" number="965"/>
+			<Placeholder name="enemySpeed" number="700"/>
+			<Placeholder name="monsterPower" number="20"/>
+			<Placeholder name="multiplierCurrentEnergyShield" number="100"/>
+			<Placeholder name="multiplierDarkWhisper" number="10"/>
+			<Placeholder name="multiplierDifferentAmmoFired" number="1"/>
+			<Placeholder name="multiplierDifferentGrenadeFired" number="1"/>
+			<Placeholder name="multiplierLeviathanScale" number="10"/>
+			<Placeholder name="multiplierSacrificialFlame" number="3"/>
+			<Placeholder name="multiplierStunnedRecently" number="1"/>
+			<Placeholder name="multiplierWarcryUsedRecently" number="1"/>
+			<Placeholder name="multiplierWitheredStackCountSelf" number="10"/>
+			<Placeholder name="sigilOfPowerStages" number="1"/>
+			<CustomModifierBlock enabled="true" title="Default">
+				
+			</CustomModifierBlock>
+		</ConfigSet>
+	</Config>
+	<Import exportParty="false" useGeneratedItemText="true"/>
+	<Items activeItemSet="1" showStatDifferences="true" weaponSet="1">
+		<Item id="1">
+			Rarity: UNIQUE
+The Hammer of Faith
+Giant Maul
+League: Dawn of the Hunt
+Version: Pre 0.2.1
+Version: Pre 0.4.0
+Version: Current
+Selected Version: 3
+Quality: 20
+LevelReq: 61
+Implicits: 0
+{version:1}{tags:physical_damage,damage,physical,attack}{range:0.5}(200-250)% increased Physical Damage
+{version:2}{tags:physical_damage,damage,physical,attack}{range:0.5}(250-300)% increased Physical Damage
+{version:3}{tags:physical_damage,damage,physical,attack}{range:0.5}(300-350)% increased Physical Damage
+{tags:attack,speed}10% reduced Attack Speed
+{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+10% to all Elemental Resistances
+{tags:resource,mana}50% increased Mana Regeneration Rate
+{version:1,2,3}Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+		</Item>
+		<Item id="2">
+			Rarity: UNIQUE
+Solus Ipse
+Grand Visage
+Armour: 393
+Evasion: 360
+Energy Shield: 109
+Version: Pre 0.4.0
+Version: Current
+Selected Version: 2
+Base Variant: Regular Base
+Base Variant: Runemastered
+Selected Base Variant: 1
+{base:2}Runemastered Grand Visage
+{base:1}Grand Visage
+Quality: 20
+LevelReq: 65
+Implicits: 0
+{version:1}{tags:defences,armour,evasion,energy_shield}{range:0.5}(100-150)% increased Armour, Evasion and Energy Shield
+{version:2}{tags:defences,armour,evasion,energy_shield}{range:0.5}(150-200)% increased Armour, Evasion and Energy Shield
+{tags:resource,mana}{range:0.5}+(60-100) to maximum Mana
+25% increased Light Radius
+Equipment and Skill Gems have 25% increased Attribute Requirements
+{version:1}You can Socket an additional copy of each Lineage Support Gem, in different Skills
+{version:2}You can Socket 2 additional copies of each Lineage Support Gem, in different Skills
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+		</Item>
+		<Item id="3" variant="3">
+			Rarity: UNIQUE
+Sierran Inheritance
+Marabout Garb
+Evasion: 141
+Energy Shield: 59
+Base Variant: Regular Base
+Base Variant: Runeforged
+Base Variant: Runemastered
+Selected Base Variant: 1
+Variant: Pre 0.4.0
+Variant: Pre 0.5.0
+Variant: Current
+Variant: Pre 0.1.1
+Selected Variant: 3
+{base:3}Runemastered Marabout Garb
+{base:1}Marabout Garb
+{base:2}Runeforged Marabout Garb
+Quality: 20
+LevelReq: 16
+Implicits: 0
+{tags:defences,evasion,energy_shield}{range:0.5}(50-80)% increased Evasion and Energy Shield
+{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}{variant:1,2,3}-15% to Cold Resistance
+{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{variant:1,2,3}{range:0.5}+(30-40)% to Lightning Resistance
+{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{variant:4}{range:0.5}+(15-25)% to Lightning Resistance
+{tags:defences,energy_shield}{variant:3}{range:0.5}(15-30)% increased Energy Shield Recharge Rate
+{tags:defences,energy_shield}{variant:1,2,4}{range:0.5}(30-50)% faster start of Energy Shield Recharge
+{variant:2,3}All Damage taken from Hits Contributes to Magnitude of Chill inflicted on you
+{tags:elemental,cold,ailment}The Effect of Chill on you is reversed
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<Item id="4" variant="2">
+			Rarity: UNIQUE
+Hand of Wisdom and Action
+Spiral Wraps
+Evasion: 52
+Energy Shield: 18
+Base Variant: Regular Base
+Base Variant: Runeforged
+Base Variant: Runemastered
+Selected Base Variant: 1
+Variant: Pre 0.2.0
+Variant: Current
+Selected Variant: 2
+{base:2}Runeforged Spiral Wraps
+{base:1}{variant:1}Furtive Wraps
+{base:1}{variant:2}Spiral Wraps
+{base:3}Runemastered Spiral Wraps
+Quality: 20
+LevelReq: 33
+Implicits: 0
+{tags:attribute}{range:0.5}+(15-25) to Dexterity
+{tags:attribute}{range:0.5}+(15-25) to Intelligence
+{tags:attack,speed}{variant:1}3% increased Attack Speed per 20 Dexterity
+{tags:attack,speed}{variant:2}1% increased Attack Speed per 20 Dexterity
+{tags:elemental,lightning,attack}Adds 1 to 10 Lightning Damage to Attacks per 20 Intelligence
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+		</Item>
+		<Item id="5">
+			Rarity: UNIQUE
+Darkray Vectors
+Braced Sabatons
+Armour: 86
+Evasion: 74
+Base Variant: Regular Base
+Base Variant: Runeforged
+Base Variant: Runemastered
+Selected Base Variant: 1
+{base:1}Braced Sabatons
+{base:2}Runeforged Braced Sabatons
+{base:3}Runemastered Braced Sabatons
+Quality: 20
+LevelReq: 16
+Implicits: 1
+{tags:speed}{base:3}5% increased Movement Speed
+{tags:defences,armour,evasion}{range:0.5}(50-100)% increased Armour and Evasion
+{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{range:0.5}+(20-30)% to Lightning Resistance
+25% reduced Light Radius
+{tags:speed}5% increased Movement Speed per Frenzy Charge
+{tags:frenzy_charge}+1 to Maximum Frenzy Charges
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+		</Item>
+		<Item id="6">
+			Rarity: UNIQUE
+Hinekora&apos;s Sight
+Stellar Amulet
+League: Rise of the Abyssal
+Version: Pre 1.0.0
+Version: Current
+Selected Version: 2
+LevelReq: 44
+Implicits: 2
+{version:1}{range:0.5}Grants Skill: Level (1-20) Future-Past
+{tags:attribute}{range:0.5}+(5-7) to all Attributes
+{version:1}{tags:attack}{range:0.5}+(300-600) to Accuracy Rating
+{version:2}{tags:attack}{range:0.5}+(500-1000) to Accuracy Rating
+{version:1}{tags:defences,evasion}{range:0.5}+(300-600) to Evasion Rating
+{version:2}{tags:defences,evasion}{range:0.5}+(500-1000) to Evasion Rating
+Cannot be Blinded
+{version:2}Inevitable Attack Critical Hits
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+		</Item>
+		<Item id="7" variant="91" variantAlt="91" variantAlt2="91" variantAlt3="91">
+			Rarity: UNIQUE
+Grip of Kulemak
+Abyssal Signet
+League: Rise of the Abyssal
+Variant: Amanamu Abyssal Wasting Doubled Power
+Variant: Amanamu Abyssal Wasting Hinders
+Variant: Amanamu Abyssal Wasting Increased Effect
+Variant: Amanamu Abyssal Wasting Infinite Duration
+Variant: Amanamu Abyssal Wasting Onslaught Chance
+Variant: Amanamu Abyssal Wasting Prevents Crits
+Variant: Amanamu Abyssal Wasting Rage
+Variant: Amanamu Abyssal Wasting Reduces Fire Res
+Variant: Amanamu Armour Applies To Elemental Damage
+Variant: Amanamu Damage As Extra Fire
+Variant: Amanamu Faster Cursed Activation
+Variant: Amanamu Flat Spirit If At Least 200 Strength
+Variant: Amanamu Hybrid Armour And Armour Elemental
+Variant: Amanamu Hybrid Slow And Slow On Self
+Variant: Amanamu Hybrid Strength Percent Gain As Fire
+Variant: Amanamu Ignite Magnitude
+Variant: Amanamu Increased Armour Percent
+Variant: Amanamu Increased Curse Area Of Effect
+Variant: Amanamu Increased Debuff Slow Magnitude
+Variant: Amanamu Increased Spirit Percent
+Variant: Amanamu Increased Strength Percent
+Variant: Amanamu Max Endurance Charges
+Variant: Amanamu Reduced Incoming Critical Bonus
+Variant: Amanamu Reduced Incoming Debuff Slow Potency
+Variant: Amanamu Skill Effect Duration
+Variant: Amanamu Spirit Efficiency
+Variant: Amanamu Thorns From Consuming Endurance
+Variant: Amanamu You And Ally Chaos Resistance
+Variant: Amanamu You And Ally Cooldown Presence
+Variant: Kurgal Abyssal Wasting Accuracy Rating Plus Percent
+Variant: Kurgal Abyssal Wasting Debilitates
+Variant: Kurgal Abyssal Wasting Instant Mana Leech Percent
+Variant: Kurgal Abyssal Wasting Phys Explode
+Variant: Kurgal Abyssal Wasting Prevents Ele Ailments
+Variant: Kurgal Abyssal Wasting Reduces Cold Res
+Variant: Kurgal Abyssal Wasting Revive Chance
+Variant: Kurgal Abyssal Wasting Wither Chance
+Variant: Kurgal Chill Magnitude
+Variant: Kurgal Critical Strike Chance Percent
+Variant: Kurgal Damage As Extra Cold
+Variant: Kurgal Damage Taken From Mana Before Life
+Variant: Kurgal Enemies Dying In Presence Recover Mana
+Variant: Kurgal Faster Start Of Energy Shield Recharge
+Variant: Kurgal Flat Spirit If At Least 200 Intelligence
+Variant: Kurgal Gain Arcane Surge On Minion Death
+Variant: Kurgal Hybrid Cast Speed And Arcane Surge On Minion Death
+Variant: Kurgal Hybrid Energy Shield And Delay
+Variant: Kurgal Hybrid Intelligence Percent Gain As Cold
+Variant: Kurgal Hybrid Mana Percent Taken Before Life
+Variant: Kurgal Increased Energy Shield Percent
+Variant: Kurgal Increased Intelligence Percent
+Variant: Kurgal Increased Spell Area Of Effect
+Variant: Kurgal Mana Regen While Surrounded
+Variant: Kurgal Maximum Mana Percent
+Variant: Kurgal Maximum Power Charges
+Variant: Kurgal Meta Skills Generate Increased Energy
+Variant: Kurgal Percent Cast Speed Per Spirit
+Variant: Kurgal Skill Cost Efficiency From Consuming Power
+Variant: Kurgal Triggered Skills Deal Increased Damage
+Variant: Kurgal You And Ally Cast Speed
+Variant: Ulaman Abyssal Wasting Ailment Chance Plus Percent
+Variant: Ulaman Abyssal Wasting Blinds
+Variant: Ulaman Abyssal Wasting Grants Flask Charges
+Variant: Ulaman Abyssal Wasting Immobilisation Buildup
+Variant: Ulaman Abyssal Wasting Instant Life Leech Percent
+Variant: Ulaman Abyssal Wasting Reduces Lightning Res
+Variant: Ulaman Additional Projectile Chance While Forking
+Variant: Ulaman Critical Damage Bonus
+Variant: Ulaman Damage As Extra Lightning
+Variant: Ulaman Enemies Dying In Presence Recover Life
+Variant: Ulaman Evasion Applies To Deflect Rating
+Variant: Ulaman Flat Spirit If At Least 200 Dexterity
+Variant: Ulaman Gain Onslaught Surge On Minion Death
+Variant: Ulaman Hybrid Attack Speed And Onslaught On Minion Death
+Variant: Ulaman Hybrid Chain Terrain And Fork
+Variant: Ulaman Hybrid Dexterity And Gain As Lightning
+Variant: Ulaman Hybrid Evasion And Deflection
+Variant: Ulaman Hybrid Life Recover Life On Death
+Variant: Ulaman Increased Attack Area Of Effect
+Variant: Ulaman Increased Dexterity Percent
+Variant: Ulaman Increased Evasion Percent
+Variant: Ulaman Life Leech Amount From Consuming Frenzy
+Variant: Ulaman Life Regen While Surrounded
+Variant: Ulaman Maximum Frenzy Charges
+Variant: Ulaman Maximum Life Percent
+Variant: Ulaman Percent Attack Speed Per Spirit
+Variant: Ulaman Projectile Chance To Chain Terrain
+Variant: Ulaman Shock Magnitude
+Variant: Ulaman You And Ally Accuracy Rating Percent
+Variant: Ulaman You And Ally Increased Attack Speed
+Variant: None
+Selected Variant: 91
+Has Alt Variant: true
+Selected Alt Variant: 91
+Has Alt Variant Two: true
+Selected Alt Variant Two: 91
+Has Alt Variant Three: true
+Selected Alt Variant Three: 91
+LevelReq: 0
+Implicits: 1
+Inflict Abyssal Wasting on Hit
+{range:0.5}(20-30)% reduced Presence Area of Effect
+{range:0.5}(20-30)% reduced Light Radius
+{variant:1}Targets affected by Abyssal Wasting in your Presence have double Power
+{variant:2}Targets affected by Abyssal Wasting you inflict are Hindered
+{variant:3}{range:0.5}(60-100)% increased Magnitude of Abyssal Wasting you inflict
+{variant:4}Abyssal Wasting you inflict has Infinite Duration
+{variant:5}{range:0.5}(10-20)% chance to gain Onslaught for 3 seconds when you kill an
+{variant:5} enemy affected by Abyssal Wasting
+{variant:6}Abyssal Wasting you inflict also prevents targets from dealing Critical Hits
+{variant:7}Gain 1 Rage when you kill an enemy affected by Abyssal Wasting
+{variant:8}{range:0.5}Abyssal Wasting also applies -(15-10)% to Fire Resistance
+{variant:9}{range:0.5}+(20-30)% of Armour also applies to Elemental Damage
+{variant:10}{range:0.5}Gain (8-12)% of Damage as Extra Fire Damage
+{variant:11}{range:0.5}(10-20)% faster Curse Activation
+{variant:12}{range:0.5}+(20-25) to Spirit while you have at least 200 Strength
+{variant:13}{range:0.5}(30-40)% increased Armour
+{variant:13}{range:0.5}+(20-30)% of Armour also applies to Elemental Damage
+{variant:14}Debuffs you inflict have (12-20)% increased Slow Magnitude
+{variant:14}{range:0.5}(10-20)% reduced Slowing Potency of Debuffs on You
+{variant:15}{range:0.5}Gain (8-12)% of Damage as Extra Fire Damage
+{variant:15}{range:0.5}(4-6)% increased Strength
+{variant:16}{range:0.5}(30-40)% increased Ignite Magnitude
+{variant:17}{range:0.5}(30-40)% increased Armour
+{variant:18}{range:0.5}(15-25)% increased Area of Effect of Curses
+{variant:19}Debuffs you inflict have (12-20)% increased Slow Magnitude
+{variant:20}{range:0.5}(6-10)% increased Spirit
+{variant:21}{range:0.5}(4-6)% increased Strength
+{variant:22}+1 to Maximum Endurance Charges
+{variant:23}{range:0.5}Hits against you have (20-30)% reduced Critical Damage Bonus
+{variant:24}{range:0.5}(10-20)% reduced Slowing Potency of Debuffs on You
+{variant:25}{range:0.5}(10-16)% increased Skill Effect Duration
+{variant:26}{range:0.5}(6-10)% increased Spirit Reservation Efficiency
+{variant:27}{range:0.5}(80-100)% increased Thorns damage if you&apos;ve consumed an Endurance Charge Recently
+{variant:28}{range:0.5}You and Allies in your Presence have +(17-23)% to Chaos Resistance
+{variant:29}{range:0.5}You and Allies in your Presence have (10-14)% increased Cooldown Recovery Rate
+{variant:30}{range:0.5}(30-40)% increased Accuracy Rating
+{variant:31}Targets affected by Abyssal Wasting you inflict are Debilitated
+{variant:32}{range:0.5}(20-30)% of Mana Leeched from targets affected by Abyssal Wasting is Instant
+{variant:33}Abyssal Wasting you inflict also gives targets 10% chance to explode on death, dealing a tenth of their life as Physical Damage
+{variant:34}Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments
+{variant:35}{range:0.5}Abyssal Wasting also applies -(15-10)% to Cold Resistance
+{variant:36}10% chance to revive one of your Persistent Minions when you kill an
+{variant:36} enemy affected by Abyssal Wasting
+{variant:37}{range:0.5}(5-10)% chance to inflict Withered with Hits against targets affected by Abyssal Wasting
+{variant:38}{range:0.5}(30-40)% increased Magnitude of Chill you inflict
+{variant:39}{range:0.5}(25-40)% increased Critical Hit Chance
+{variant:40}{range:0.5}Gain (8-12)% of Damage as Extra Cold Damage
+{variant:41}{range:0.5}(10-14)% of Damage is taken from Mana before Life
+{variant:42}Recover (3-5)% of your maximum Mana when an Enemy dies in your Presence
+{variant:43}{range:0.5}(15-25)% faster start of Energy Shield Recharge
+{variant:44}{range:0.5}+(20-25) to Spirit while you have at least 200 Intelligence
+{variant:45}Gain Arcane Surge when a Minion Dies
+{variant:46}Gain Arcane Surge when a Minion Dies
+{variant:46}{range:0.5}You and Allies in your Presence have (11-16)% increased Cast Speed
+{variant:47}{range:0.5}(30-40)% increased maximum Energy Shield
+{variant:47}{range:0.5}(15-25)% faster start of Energy Shield Recharge
+{variant:48}{range:0.5}Gain (8-12)% of Damage as Extra Cold Damage
+{variant:48}{range:0.5}(4-6)% increased Intelligence
+{variant:49}{range:0.5}(5-10)% increased maximum Mana
+{variant:49}{range:0.5}(10-14)% of Damage is taken from Mana before Life
+{variant:50}{range:0.5}(30-40)% increased maximum Energy Shield
+{variant:51}{range:0.5}(4-6)% increased Intelligence
+{variant:52}{range:0.5}Spell Skills have (12-18)% increased Area of Effect
+{variant:53}{range:0.5}(40-60)% increased Mana Regeneration Rate while Surrounded
+{variant:54}{range:0.5}(5-10)% increased maximum Mana
+{variant:55}+1 to Maximum Power Charges
+{variant:56}{range:0.5}Meta Skills gain (10-16)% increased Energy
+{variant:57}2% increased Cast Speed per 20 Spirit
+{variant:58}{range:0.5}(10-20)% increased Cost Efficiency of Skills if you&apos;ve consumed a Power Charge Recently
+{variant:59}{range:0.5}Triggered Spells deal (25-40)% increased Spell Damage
+{variant:60}{range:0.5}You and Allies in your Presence have (11-16)% increased Cast Speed
+{variant:61}{range:0.5}(40-50)% increased chance to inflict Ailments against Enemies affected by Abyssal Wasting
+{variant:62}Targets affected by Abyssal Wasting you inflict are Blinded
+{variant:63}Enemies you kill while they are affected by Abyssal Wasting
+{variant:63} grant 100% increased Flask Charges
+{variant:64}{range:0.5}(30-40)% increased Immobilisation buildup against targets affected by Abyssal Wasting
+{variant:65}{range:0.5}(20-30)% of Life Leeched from targets affected by Abyssal Wasting is Instant
+{variant:66}{range:0.5}Abyssal Wasting also applies -(15-10)% to Lightning Resistance
+{variant:67}{range:0.5}Projectiles have (40-50)% chance for an additional Projectile when Forking
+{variant:68}{range:0.5}(15-25)% increased Critical Damage Bonus
+{variant:69}{range:0.5}Gain (8-12)% of Damage as Extra Lightning Damage
+{variant:70}Recover (2-3)% of your maximum Life when an Enemy dies in your Presence
+{variant:71}{range:0.5}Gain Deflection Rating equal to (10-20)% of Evasion Rating
+{variant:72}{range:0.5}+(20-25) to Spirit while you have at least 200 Dexterity
+{variant:73}Gain Onslaught for 4 seconds when a Minion Dies
+{variant:74}Gain Onslaught for 4 seconds when a Minion Dies
+{variant:74}{range:0.5}You and Allies in your Presence have (7-12)% increased Attack Speed
+{variant:75}{range:0.5}Projectiles have (40-50)% chance for an additional Projectile when Forking
+{variant:75}{range:0.5}Projectiles have (15-20)% chance to Chain an additional time from terrain
+{variant:76}{range:0.5}Gain (8-12)% of Damage as Extra Lightning Damage
+{variant:76}{range:0.5}(4-6)% increased Dexterity
+{variant:77}{range:0.5}(30-40)% increased Evasion Rating
+{variant:77}{range:0.5}Gain Deflection Rating equal to (10-20)% of Evasion Rating
+{variant:78}{range:0.5}(5-10)% increased maximum Life
+{variant:78}Recover (2-3)% of your maximum Life when an Enemy dies in your Presence
+{variant:79}{range:0.5}(12-18)% increased Area of Effect for Attacks
+{variant:80}{range:0.5}(4-6)% increased Dexterity
+{variant:81}{range:0.5}(30-40)% increased Evasion Rating
+{variant:82}{range:0.5}(20-30)% increased amount of Life Leeched if you&apos;ve consumed a Frenzy Charge Recently
+{variant:83}{range:0.5}(30-40)% increased Life Regeneration rate while Surrounded
+{variant:84}+1 to Maximum Frenzy Charges
+{variant:85}{range:0.5}(5-10)% increased maximum Life
+{variant:86}1% increased Attack Speed per 20 Spirit
+{variant:87}{range:0.5}Projectiles have (10-16)% chance to Chain an additional time from terrain
+{variant:88}{range:0.5}(30-40)% increased Magnitude of Shock you inflict
+{variant:89}{range:0.5}You and Allies in your Presence have (20-28)% increased Accuracy Rating
+{variant:90}{range:0.5}You and Allies in your Presence have (7-12)% increased Attack Speed
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
+			<ModRange id="11" range="0.5"/>
+			<ModRange id="12" range="0.5"/>
+			<ModRange id="13" range="0.5"/>
+			<ModRange id="14" range="0.5"/>
+			<ModRange id="15" range="0.5"/>
+			<ModRange id="16" range="0.5"/>
+			<ModRange id="17" range="0.5"/>
+			<ModRange id="18" range="0.5"/>
+			<ModRange id="19" range="0.5"/>
+			<ModRange id="20" range="0.5"/>
+			<ModRange id="21" range="0.5"/>
+			<ModRange id="22" range="0.5"/>
+			<ModRange id="23" range="0.5"/>
+			<ModRange id="24" range="0.5"/>
+			<ModRange id="25" range="0.5"/>
+			<ModRange id="26" range="0.5"/>
+			<ModRange id="27" range="0.5"/>
+			<ModRange id="28" range="0.5"/>
+			<ModRange id="29" range="0.5"/>
+			<ModRange id="30" range="0.5"/>
+			<ModRange id="31" range="0.5"/>
+			<ModRange id="32" range="0.5"/>
+			<ModRange id="33" range="0.5"/>
+			<ModRange id="34" range="0.5"/>
+			<ModRange id="35" range="0.5"/>
+			<ModRange id="36" range="0.5"/>
+			<ModRange id="37" range="0.5"/>
+			<ModRange id="38" range="0.5"/>
+			<ModRange id="39" range="0.5"/>
+			<ModRange id="40" range="0.5"/>
+			<ModRange id="41" range="0.5"/>
+			<ModRange id="42" range="0.5"/>
+			<ModRange id="43" range="0.5"/>
+			<ModRange id="44" range="0.5"/>
+			<ModRange id="45" range="0.5"/>
+			<ModRange id="46" range="0.5"/>
+			<ModRange id="47" range="0.5"/>
+			<ModRange id="48" range="0.5"/>
+			<ModRange id="49" range="0.5"/>
+			<ModRange id="50" range="0.5"/>
+			<ModRange id="51" range="0.5"/>
+			<ModRange id="52" range="0.5"/>
+			<ModRange id="54" range="0.5"/>
+			<ModRange id="55" range="0.5"/>
+			<ModRange id="56" range="0.5"/>
+			<ModRange id="57" range="0.5"/>
+			<ModRange id="58" range="0.5"/>
+			<ModRange id="59" range="0.5"/>
+			<ModRange id="62" range="0.5"/>
+			<ModRange id="63" range="0.5"/>
+			<ModRange id="64" range="0.5"/>
+			<ModRange id="65" range="0.5"/>
+			<ModRange id="66" range="0.5"/>
+			<ModRange id="67" range="0.5"/>
+			<ModRange id="68" range="0.5"/>
+			<ModRange id="69" range="0.5"/>
+			<ModRange id="70" range="0.5"/>
+			<ModRange id="72" range="0.5"/>
+			<ModRange id="75" range="0.5"/>
+			<ModRange id="76" range="0.5"/>
+			<ModRange id="79" range="0.5"/>
+			<ModRange id="80" range="0.5"/>
+			<ModRange id="81" range="0.5"/>
+			<ModRange id="82" range="0.5"/>
+			<ModRange id="83" range="0.5"/>
+			<ModRange id="84" range="0.5"/>
+			<ModRange id="85" range="0.5"/>
+			<ModRange id="86" range="0.5"/>
+			<ModRange id="87" range="0.5"/>
+			<ModRange id="88" range="0.5"/>
+			<ModRange id="89" range="0.5"/>
+			<ModRange id="90" range="0.5"/>
+			<ModRange id="94" range="0.5"/>
+			<ModRange id="95" range="0.5"/>
+			<ModRange id="96" range="0.5"/>
+			<ModRange id="97" range="0.5"/>
+			<ModRange id="98" range="0.5"/>
+			<ModRange id="99" range="0.5"/>
+			<ModRange id="100" range="0.5"/>
+			<ModRange id="101" range="0.5"/>
+			<ModRange id="102" range="0.5"/>
+			<ModRange id="103" range="0.5"/>
+			<ModRange id="104" range="0.5"/>
+			<ModRange id="105" range="0.5"/>
+			<ModRange id="106" range="0.5"/>
+			<ModRange id="107" range="0.5"/>
+			<ModRange id="108" range="0.5"/>
+		</Item>
+		<Item id="8">
+			Rarity: UNIQUE
+Gifts from Above
+Prismatic Ring
+League: Dawn of the Hunt
+LevelReq: 35
+Implicits: 1
+{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}{range:0.5}+(7-10)% to all Elemental Resistances
+{tags:critical}{range:0.5}(20-30)% increased Critical Hit Chance
+{range:0.5}(20-30)% increased Light Radius
+{tags:critical}{range:0.5}(20-30)% increased Rarity of Items Dropped by Enemies killed with a Critical Hit
+You have Consecrated Ground around you while stationary
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+		</Item>
+		<Item id="9" variant="5">
+			Rarity: UNIQUE
+Darkness Enthroned
+Fine Belt
+Charm Slots: 2
+League: Rise of the Abyssal
+Version: Pre 1.0.0
+Version: Current
+Selected Version: 2
+Variant: Helmet
+Variant: Body Armour
+Variant: Gloves
+Variant: Boots
+Variant: Shield
+Selected Variant: 5
+Sockets: S S
+Rune: None
+Rune: None
+LevelReq: 62
+Implicits: 4
+{version:1}{range:0.5}Has (1-3) Charm Slot
+{version:2}{tags:charm}{range:0.5}Has (1-2) Charm Slot
+{version:1}Flasks gain 0.17 charges per Second
+{version:2}{range:0.5}Flasks gain (0.25-0.33) charges per Second
+{range:0.5}(50-100)% increased effect of Socketed Augment Items
+{variant:2}This item gains bonuses from Socketed Items as though it was a Body Armour
+{variant:4}This item gains bonuses from Socketed Items as though it was Boots
+{variant:3}This item gains bonuses from Socketed Items as though it was Gloves
+{variant:1}This item gains bonuses from Socketed Items as though it was a Helmet
+{variant:5}This item gains bonuses from Socketed Items as though it was a Shield
+			<ModRange id="1" range="0.5"/>
+			<ModRange id="2" range="0.5"/>
+			<ModRange id="3" range="0.5"/>
+			<ModRange id="4" range="0.5"/>
+			<ModRange id="5" range="0.5"/>
+			<ModRange id="6" range="0.5"/>
+			<ModRange id="7" range="0.5"/>
+			<ModRange id="8" range="0.5"/>
+			<ModRange id="9" range="0.5"/>
+			<ModRange id="10" range="0.5"/>
+		</Item>
+		<ItemSet id="1" title="Default" weaponSet="1">
+			<Slot itemId="1" itemPbURL="" name="Weapon 1"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 1 Swap"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 1 Set 3"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 2"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 2 Swap"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 2 Set 3"/>
+			<Slot itemId="2" itemPbURL="" name="Helmet"/>
+			<Slot itemId="3" itemPbURL="" name="Body Armour"/>
+			<Slot itemId="4" itemPbURL="" name="Gloves"/>
+			<Slot itemId="5" itemPbURL="" name="Boots"/>
+			<Slot itemId="6" itemPbURL="" name="Amulet"/>
+			<Slot itemId="7" itemPbURL="" name="Ring 1"/>
+			<Slot itemId="8" itemPbURL="" name="Ring 2"/>
+			<Slot itemId="0" itemPbURL="" name="Ring 3"/>
+			<Slot itemId="9" itemPbURL="" name="Belt"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 1"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 2"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 3"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 4"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 5"/>
+			<Slot itemId="0" itemPbURL="" name="Charm 6"/>
+			<Slot itemId="0" itemPbURL="" name="Flask 1"/>
+			<Slot itemId="0" itemPbURL="" name="Flask 2"/>
+			<Slot itemId="0" itemPbURL="" name="Arm 1"/>
+			<Slot itemId="0" itemPbURL="" name="Arm 2"/>
+			<Slot itemId="0" itemPbURL="" name="Leg 1"/>
+			<Slot itemId="0" itemPbURL="" name="Leg 2"/>
+			<Slot itemId="0" itemPbURL="" name="Prospero&apos;s Coin 1"/>
+			<Slot itemId="0" itemPbURL="" name="Prospero&apos;s Coin 2"/>
+			<RuneSlot runeName="None" slotName="Helmet Rune #1"/>
+			<RuneSlot runeName="None" slotName="Body Armour Rune #1"/>
+			<RuneSlot runeName="None" slotName="Body Armour Rune #2"/>
+			<RuneSlot runeName="None" slotName="Gloves Rune #1"/>
+			<RuneSlot runeName="None" slotName="Boots Rune #1"/>
+		</ItemSet>
+	</Items>
+	<Notes>
+		
+	</Notes>
+	<Party ShowAdvanceTools="false" append="false" destination="All"/>
+	<Skills activeSkillSet="1" defaultGemLevel="normalMaximum" defaultGemQuality="nil" showLegacyGems="false" showSupportGemTypes="ALL" sortGemsByDPS="true" sortGemsByDPSField="CombinedDPS">
+		<SkillSet id="1">
+			<Skill enabled="true" includeInFullDPS="nil" label="" mainActiveSkill="1" mainActiveSkillCalcs="1" set1="true" set2="true" set3="true" source="Tree:42035">
+				<Gem corruptLevel="0" corrupted="false" count="1" enableGlobal1="true" enableGlobal2="true" enabled="true" gemId="Metadata/Items/Gem/SkillGemAscendancyInevitableAgony" level="19" nameSpec="Inevitable Agony" quality="0" skillId="InevitableAgonyPlayer" variantId="InevitableAgony"/>
+			</Skill>
+			<Skill enabled="true" includeInFullDPS="nil" label="G1" mainActiveSkill="1" mainActiveSkillCalcs="1" set1="true" set2="true" set3="true">
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gems/SkillGemRollingSlam" level="20" nameSpec="Rolling Slam" quality="0" skillId="RollingSlamPlayer" variantId="RollingSlam"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gem/SupportGemDissipate" level="1" nameSpec="Harmonic Remnants I" quality="0" skillId="SupportFleetingRemnantsPlayer" variantId="FleetingRemnantsSupport"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gems/SupportGemComboFinisher" level="1" nameSpec="Combo Finisher I" quality="0" skillId="SupportComboFinisherPlayer" variantId="ComboFinisherSupport"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gems/SupportGemExploitWeakness" level="1" nameSpec="Exploit Weakness" quality="0" skillId="SupportExploitWeaknessPlayer" variantId="ExploitWeaknessSupport"/>
+			</Skill>
+			<Skill enabled="true" includeInFullDPS="nil" label="G2" mainActiveSkill="1" mainActiveSkillCalcs="1" set1="true" set2="true" set3="true">
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gems/SkillGemSpiritsOfSolerai" level="20" nameSpec="Spirits of Solerai" quality="0" skillId="SpiritsOfSoleraiPlayer" variantId="SpiritsOfSolerai"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gem/SupportGemChargedShotsTwo" level="1" nameSpec="Charged Shots II" quality="0" skillId="SupportChargedShotsPlayerTwo" variantId="ChargedShotsSupportTwo"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gem/SupportGemRitualisticCurse" level="1" nameSpec="Ritualistic Curse" quality="0" skillId="SupportRitualisticCursePlayer" variantId="RitualisticCurseSupport"/>
+				<Gem corruptLevel="nil" corrupted="nil" count="1" enableGlobal1="true" enableGlobal2="false" enabled="true" gemId="Metadata/Items/Gems/SupportGemHourglass" level="1" nameSpec="Hourglass" quality="0" skillId="SupportHourglassPlayer" variantId="HourglassSupport"/>
+			</Skill>
+			<Skill enabled="true" includeInFullDPS="nil" label="" mainActiveSkill="1" mainActiveSkillCalcs="nil" set1="true" set2="false" set3="false" slot="Weapon 1" source="Default Attack">
+				<Gem corruptLevel="0" corrupted="false" count="1" enableGlobal1="true" enableGlobal2="true" enabled="true" gemId="Metadata/Items/Gem/SkillGemPlayerDefault2HMace" level="19" nameSpec="Mace Strike" quality="0" skillId="Melee2HMacePlayer" variantId="PlayerDefault2HMace"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Tree activeSpec="1">
+		<Spec ascendClassId="2" ascendancyInternalId="Sorceress2" classId="7" classInternalId="7" masteryEffects="" nodes="1151,1579,1826,3025,4017,4113,5314,7104,8616,9485,10079,10987,12918,14543,18678,22147,27990,28153,29009,31169,36782,38732,39037,42035,42290,44871,46554,46819,47759,50219,52254,54194,54447,54733,56216,57710,59362,60685,62677,63002" secondaryAscendClassId="nil" treeVersion="1_0">
+			<URL>
+				https://www.pathofexile.com/passive-skill-tree/AAAABgcCJgR_BisHIgvRD7EQERTCG8AhqCUNJ18q6zJ2OM9I9m1WbflxUXnBj66XTJh9pDOlMq9Htdq247qPxCvMHtOy1c3bmOFu5-LtDfTV9hoAAA==
+			</URL>
+			<Sockets/>
+			<Overrides>
+				<AttributeOverride dexNodes="" intNodes="" strNodes="1826,3025,5314,8616,9485,14543,29009,38732,39037,46554,46819,56216,57710,59362,60685,62677"/>
+			</Overrides>
+		</Spec>
+	</Tree>
+	<TreeView searchStr="" showStatDifferences="true" zoomLevel="3" zoomX="0" zoomY="0"/>
+</PathOfBuilding2>

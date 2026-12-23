@@ -21,6 +21,7 @@ public sealed class EngineSetupOverlay : Border
     private TaskCompletionSource<bool>? _done;
     private string _version = "";
     private string _destination = "";
+    private Game _game = Game.Poe1;
 
     public EngineSetupOverlay()
     {
@@ -56,14 +57,21 @@ public sealed class EngineSetupOverlay : Border
     }
 
     /// <summary>Asks to download PoB <paramref name="version"/>; true once it's set up.</summary>
-    public Task<bool> RunAsync(string version, string destination, bool redownload = false)
+    public Task<bool> RunAsync(string version, string destination, bool redownload = false, Game game = Game.Poe1)
     {
         _version = version;
         _destination = destination;
-        _title.Text = redownload ? $"Download Path of Building {version} again" : "One more step: Path of Building's engine";
-        _text.Text = "ExileBuilder does its calculations with Path of Building Community's own engine, so the numbers match PoB exactly. " +
-            $"It downloads PoB {version} from PoB's GitHub page once (a few hundred MB, mostly passive tree pictures) and keeps it in your " +
-            "local app data, so ExileBuilder updates don't need it again.";
+        _game = game;
+        var pob = game == Game.Poe2 ? "Path of Building for Path of Exile 2" : "Path of Building";
+        _title.Text = redownload ? $"Download {pob} {version} again"
+            : game == Game.Poe2 ? "One more step: Path of Building for Path of Exile 2" : "One more step: Path of Building's engine";
+        _text.Text = game == Game.Poe2
+            ? "Path of Exile 2 builds are calculated with Path of Building Community's PoE2 engine, so the numbers match it exactly. " +
+              $"ExileBuilder downloads it ({version}) from its GitHub page once (about 500 MB, mostly passive tree pictures) and keeps it in your " +
+              "local app data, so ExileBuilder updates don't need it again. Your Path of Exile 1 builds don't need it."
+            : "ExileBuilder does its calculations with Path of Building Community's own engine, so the numbers match PoB exactly. " +
+              $"It downloads PoB {version} from PoB's GitHub page once (a few hundred MB, mostly passive tree pictures) and keeps it in your " +
+              "local app data, so ExileBuilder updates don't need it again.";
         _progress.Text = "";
         _bar.IsVisible = false;
         _download.IsEnabled = _close.IsEnabled = true;
@@ -105,7 +113,7 @@ public sealed class EngineSetupOverlay : Border
         });
         try
         {
-            await EngineSetup.InstallAsync(_version, _destination, progress);
+            await EngineSetup.InstallAsync(_version, _destination, progress, game: _game);
             _progress.Text = "Done. Starting the engine...";
             IsVisible = false;
             _done?.TrySetResult(true);

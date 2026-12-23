@@ -13,6 +13,7 @@ public interface ISkillEditor
 {
     IReadOnlyList<GemListEntry> GemList { get; }
     Task SetMainSkillAsync(int group);
+    Task SetMainSkillAsync(int group, int? skill, int? part, int? stages);
     Task SetGemAsync(int group, int gem, int? level = null, int? quality = null, bool? enabled = null);
     Task AddGemAsync(int group, string gemId);
     Task RemoveGemAsync(int group, int gem);
@@ -182,6 +183,10 @@ public sealed class SkillsView : ScrollViewer
             header.Children.Add(action);
         }
 
+        // The main skill's options, as PoB's sidebar has them: which of the group's skills to
+        // count (e.g. Blight or Vaal Blight), its part (e.g. "Maximum Sustainable Stacks") and stages.
+        Control? options = group.IsMain ? MainSkillOptions(group, editor) : null;
+
         // Group switches: enabled, Full DPS, remove.
         var switches = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(12, 0, 12, 6) };
         var enabled = SmallCheck("Enabled", group.Enabled);
@@ -217,8 +222,83 @@ public sealed class SkillsView : ScrollViewer
             BorderBrush = Palette.Brush(group.IsMain ? Palette.AccentSoft : Palette.PanelBorder),
             BorderThickness = new Thickness(1),
             Opacity = group.Enabled ? 1 : 0.6,
-            Child = new StackPanel { Children = { header, switches, gems } },
+            Child = options is null
+                ? new StackPanel { Children = { header, switches, gems } }
+                : new StackPanel { Children = { header, options, switches, gems } },
         };
+    }
+
+    /// <summary>
+    /// The main group's skill choices: which skill is counted, its part, and its stage count.
+    /// Null when the group has none of these.
+    /// </summary>
+    private static Control? MainSkillOptions(SkillGroup group, ISkillEditor editor)
+    {
+        var skills = group.ActiveSkills ?? [];
+        if (skills.Count <= 1 && group.Parts is not { Count: > 1 } && group.Stages is null) return null;
+        var grid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+            Margin = new Thickness(12, 2, 12, 6),
+            RowSpacing = 4,
+            ColumnSpacing = 8,
+        };
+        var row = 0;
+        void Add(string label, Control control)
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            var text = new TextBlock { Text = label, FontSize = 12, Foreground = Palette.Brush(Palette.TextQuiet), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetRow(text, row);
+            Grid.SetRow(control, row);
+            Grid.SetColumn(control, 1);
+            grid.Children.Add(text);
+            grid.Children.Add(control);
+            row++;
+        }
+        ComboBox Choice(IReadOnlyList<string> items, int selected) => new()
+        {
+            ItemsSource = items.ToList(),
+            SelectedIndex = Math.Clamp(selected - 1, 0, items.Count - 1),
+            FontSize = 12,
+            MinHeight = 28,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        if (skills.Count > 1)
+        {
+            var skill = Choice(skills, group.MainActiveSkill);
+            ToolTip.SetTip(skill, "Which of this group's skills the stats are for (Path of Building's \"Main skill\").");
+            skill.SelectionChanged += async (_, _) =>
+            {
+                if (skill.SelectedIndex >= 0 && skill.SelectedIndex + 1 != group.MainActiveSkill)
+                    await editor.SetMainSkillAsync(group.Index, skill.SelectedIndex + 1, null, null);
+            };
+            Add("Count", skill);
+        }
+        if (group.Parts is { Count: > 1 } parts)
+        {
+            var part = Choice(parts, group.Part ?? 1);
+            ToolTip.SetTip(part, "The skill's mode, as Path of Building calculates it.");
+            part.SelectionChanged += async (_, _) =>
+            {
+                if (part.SelectedIndex >= 0 && part.SelectedIndex + 1 != (group.Part ?? 1))
+                    await editor.SetMainSkillAsync(group.Index, null, part.SelectedIndex + 1, null);
+            };
+            Add("Mode", part);
+        }
+        if (group.Stages is { } stages)
+        {
+            var box = new TextBox { Text = stages.ToString(), FontSize = 12, MinHeight = 28, Width = 80, HorizontalAlignment = HorizontalAlignment.Left };
+            ToolTip.SetTip(box, "Stages or stacks to calculate with. Press Enter to apply.");
+            async Task Apply()
+            {
+                if (int.TryParse(box.Text, out var value) && value > 0 && value != stages)
+                    await editor.SetMainSkillAsync(group.Index, null, null, value);
+            }
+            box.KeyDown += async (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) await Apply(); };
+            box.LostFocus += async (_, _) => await Apply();
+            Add("Stages", box);
+        }
+        return grid;
     }
 
     private static CheckBox SmallCheck(string label, bool isChecked) => new()

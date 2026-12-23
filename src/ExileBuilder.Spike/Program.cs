@@ -5,6 +5,7 @@
 //   ExileBuilder.Spike <build code | pobb.in or pastebin link | build.xml | file with a code>
 //   ExileBuilder.Spike --regression        check PoB's own regression builds
 //   ExileBuilder.Spike --log ...           also print PoB's log lines
+//   ExileBuilder.Spike --poe2 ...          use Path of Building for Path of Exile 2 (and tests/builds-poe2)
 
 if (EngineHostArguments.TryParse(args, out var hostArgs))
 {
@@ -12,7 +13,8 @@ if (EngineHostArguments.TryParse(args, out var hostArgs))
 }
 
 var showLog = args.Contains("--log");
-var rest = args.Where(a => a != "--log").ToArray();
+var game = args.Contains("--poe2") ? Game.Poe2 : Game.Poe1;
+var rest = args.Where(a => a is not "--log" and not "--poe2").ToArray();
 
 if (rest.Length == 0 || rest[0] is "-h" or "--help")
 {
@@ -23,6 +25,7 @@ if (rest.Length == 0 || rest[0] is "-h" or "--help")
           ExileBuilder.Spike <build code | pobb.in link | pastebin link | build.xml | file.txt>
           ExileBuilder.Spike --regression     check PoB's own regression builds
           ExileBuilder.Spike --log ...        also show PoB's log output
+          ExileBuilder.Spike --poe2 ...       Path of Exile 2: PoB for PoE2's engine and tests/builds-poe2
 
         Tip: wrap build codes and paths in quotes.
         """);
@@ -32,7 +35,7 @@ if (rest.Length == 0 || rest[0] is "-h" or "--help")
 EngineOptions options;
 try
 {
-    options = EngineOptions.Locate();
+    options = EngineOptions.Locate(null, game);
 }
 catch (EngineException ex)
 {
@@ -56,13 +59,13 @@ if (showLog)
 {
     engine.Log += line => Console.Error.WriteLine($"  [pob] {line}");
 }
-Console.WriteLine($"Path of Building engine v{engine.Info.PobVersion} ready in {started.Elapsed.TotalSeconds:0.0}s");
+Console.WriteLine($"Path of Building {(game == Game.Poe2 ? "for Path of Exile 2 " : "")}engine v{engine.Info.PobVersion?.TrimStart('v')} ready in {started.Elapsed.TotalSeconds:0.0}s");
 Console.WriteLine();
 
 if (rest[0] == "--regression")
 {
     // PoB's sample builds plus anything in tests/builds (XML files or .txt files holding a build code).
-    var testBuilds = Path.Combine(Path.GetDirectoryName(options.BridgePath)!, "..", "tests", "builds");
+    var testBuilds = Path.Combine(Path.GetDirectoryName(options.BridgePath)!, "..", "tests", game == Game.Poe2 ? "builds-poe2" : "builds");
     var builds = await RegressionCheck.CollectBuildsAsync(options.PobDirectory, testBuilds, Console.WriteLine);
     if (builds.Count == 0)
     {

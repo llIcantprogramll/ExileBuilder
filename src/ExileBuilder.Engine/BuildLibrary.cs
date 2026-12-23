@@ -24,14 +24,21 @@ public static class BuildLibrary
     /// The folder PoB saves builds to: the "Build save path" from PoB's settings if
     /// one is set, otherwise Documents\Path of Building\Builds.
     /// </summary>
-    public static string LocateBuildsFolder()
+    public static string LocateBuildsFolder() => LocateBuildsFolder(Game.Poe1);
+
+    /// <summary>
+    /// The game's Path of Building builds folder: Documents\Path of Building\Builds for PoE1 and
+    /// Documents\Path of Building (PoE2)\Builds for PoE2, or the "Build save path" set in that
+    /// Path of Building's settings.
+    /// </summary>
+    public static string LocateBuildsFolder(Game game)
     {
         var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         if (string.IsNullOrEmpty(documents))
         {
             documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         }
-        var pobUserFolder = System.IO.Path.Combine(documents, "Path of Building");
+        var pobUserFolder = System.IO.Path.Combine(documents, game == Game.Poe2 ? "Path of Building (PoE2)" : "Path of Building");
         var custom = ReadCustomBuildPath(System.IO.Path.Combine(pobUserFolder, "Settings.xml"));
         return custom ?? System.IO.Path.Combine(pobUserFolder, "Builds");
     }

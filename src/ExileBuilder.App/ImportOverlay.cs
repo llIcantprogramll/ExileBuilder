@@ -48,7 +48,8 @@ public sealed class ImportOverlay : Grid
         {
             Text = "ExileBuilder reads characters from your public Path of Exile profile, like PoB's Import tab. "
                 + "If your characters are hidden, make them public on pathofexile.com: My Account, then Privacy Settings, "
-                + "then untick \"Hide Characters\".",
+                + "then untick \"Hide Characters\". Path of Exile 1 characters only for now: for Path of Exile 2, "
+                + "paste a build code or a poe2.ninja / pobb.in link instead.",
             FontSize = 12.5,
             TextWrapping = TextWrapping.Wrap,
             Foreground = Palette.Brush(Palette.TextQuiet),

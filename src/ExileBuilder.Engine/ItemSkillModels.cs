@@ -138,7 +138,11 @@ public sealed record SkillGroup(
     [property: JsonPropertyName("includeInFullDps")] bool IncludeInFullDps,
     [property: JsonPropertyName("isMain")] bool IsMain,
     [property: JsonPropertyName("activeSkills")] IReadOnlyList<string>? ActiveSkills,
-    [property: JsonPropertyName("gems")] IReadOnlyList<GemInfo> Gems);
+    [property: JsonPropertyName("gems")] IReadOnlyList<GemInfo> Gems,
+    [property: JsonPropertyName("mainActiveSkill")] int MainActiveSkill = 1,
+    [property: JsonPropertyName("parts")] IReadOnlyList<string>? Parts = null,
+    [property: JsonPropertyName("part")] int? Part = null,
+    [property: JsonPropertyName("stages")] int? Stages = null);
 
 /// <summary>A gem. Color is PoB's attribute colour: 1 strength (red), 2 dexterity (green), 3 intelligence (blue).</summary>
 public sealed record GemInfo(

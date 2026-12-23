@@ -56,6 +56,10 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock x:Name="BuildTitle" Text="No build open" FontSize="19" FontWeight="SemiBold" Foreground="#E6E8EB" TextTrimming="CharacterEllipsis"/>
+            <Border x:Name="GameBadge" IsVisible="False" Background="#2A2140" CornerRadius="4" Padding="7,2" VerticalAlignment="Center"
+                    ToolTip.Tip="A Path of Exile 2 build, calculated with Path of Building for PoE2">
+              <TextBlock Text="PoE2" FontSize="11" FontWeight="SemiBold" Foreground="#B9A6F0"/>
+            </Border>
             <TextBlock x:Name="UnsavedMark" Text="● unsaved changes" FontSize="12" Foreground="#E8A33D" VerticalAlignment="Center" IsVisible="False"/>
           </StackPanel>
           <TextBlock x:Name="BuildSubtitle" Text="Open a build, import a character, or start a new one from Builds" FontSize="13" Foreground="#8B93A0" TextTrimming="CharacterEllipsis"/>
@@ -103,7 +107,7 @@
         <DockPanel>
           <Border DockPanel.Dock="Top" Padding="16,16,16,4">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox x:Name="BuildInputBox" PlaceholderText="Paste a PoB build code or a pobb.in / pastebin link to open it" MinHeight="40" VerticalContentAlignment="Center"/>
+              <TextBox x:Name="BuildInputBox" PlaceholderText="Paste a PoB build code (PoE1 or PoE2) or a pobb.in, poe.ninja or pastebin link to open it" MinHeight="40" VerticalContentAlignment="Center"/>
               <Button Grid.Column="1" x:Name="LoadButton" Content="Open build" Classes="accent save" IsEnabled="False"/>
             </Grid>
           </Border>
@@ -191,6 +195,7 @@
   </DockPanel>
   <local:ImportOverlay x:Name="ImportPanel"/>
   <local:DialogOverlay x:Name="Dialog"/>
+  <local:GameChooserOverlay x:Name="GameChooser"/>
   <local:EngineSetupOverlay x:Name="EngineSetupPanel"/>
   </Grid>
 </Window>

@@ -110,7 +110,14 @@ local function cleanNumber(value)
 	return value
 end
 
+-- A skill's flags (attack, spell, notAverage...). PoE2 keeps them on the active effect's stat set.
+local function skillFlagsOf(skill)
+	local effect = skill and skill.activeEffect
+	return (effect and effect.statSet and effect.statSet.skillFlags) or (skill and skill.skillFlags) or { }
+end
+
 local function matchFlags(reqFlags, notFlags, flags)
+	flags = flags or { }
 	if type(reqFlags) == "string" then
 		reqFlags = { reqFlags }
 	end
@@ -162,7 +169,7 @@ local function actorStats(build, actor, statList, actorName, rows)
 	local group = 1
 	for _, statData in ipairs(statList) do
 		if not statData.stat and not statData.label then group = group + 1 end
-		if statData.stat and matchFlags(statData.flag, statData.notFlag, actor.mainSkill.skillFlags) then
+		if statData.stat and matchFlags(statData.flag, statData.notFlag, skillFlagsOf(actor.mainSkill)) then
 			local value = output[statData.stat]
 			if value and statData.childStat then
 				value = value[statData.childStat]
@@ -239,6 +246,7 @@ methods["engine.info"] = function()
 		pobVersion = launch.versionNumber,
 		pobBranch = launch.versionBranch,
 		latestTreeVersion = latestTreeVersion,
+		game = IS_POE2 and "poe2" or "poe1",
 	}
 end
 
@@ -402,13 +410,55 @@ methods["tree.data"] = function()
 			maxX, maxY = math.max(maxX, node.x), math.max(maxY, node.y)
 		end
 	end
+	local function linkable(node, other)
+		return other and node ~= other and isDrawable(node) and isDrawable(other)
+			and node.type ~= "ClassStart" and other.type ~= "ClassStart"
+			and node.type ~= "Mastery" and other.type ~= "Mastery"
+			and not node.classesStart and not other.classesStart
+			and node.ascendancyName == other.ascendancyName
+	end
+	-- An arc around (cx, cy) from node to other, in the tree's angle convention (x = cx + sin(a)r,
+	-- y = cy - cos(a)r), the short way round; nil if that's more than half a circle.
+	local function arcBetween(node, other, cx, cy, r)
+		local a1 = math.atan2(node.x - cx, -(node.y - cy))
+		local a2 = math.atan2(other.x - cx, -(other.y - cy))
+		if a1 > a2 then a1, a2 = a2, a1 end
+		local sweep = a2 - a1
+		if sweep >= math.pi then a1, sweep = a2, math.pi * 2 - sweep end
+		if sweep > math.pi then return nil end
+		return { cx = cx, cy = cy, r = r, start = a1, sweep = sweep }
+	end
+	local scale = tree.scaleImage or 1
+	local seen = { }
 	for id, node in pairs(tree.nodes) do
+		if node.connections then
+			-- Path of Exile 2's tree data: connections with an orbit (PassiveTreeClass:BuildConnector).
+			for _, connection in pairs(node.connections) do
+				local other = tree.nodes[tonumber(connection.id)]
+				local key = other and (math.min(id, other.id) .. ":" .. math.max(id, other.id))
+				if linkable(node, other) and not seen[key] then
+					seen[key] = true
+					local link = { a = id, b = other.id }
+					local orbit = connection.orbit or 0
+					local r = tree.orbitRadii[math.abs(orbit) + 1]
+					if orbit ~= 0 and r then
+						r = r * scale
+						local dx, dy = other.x - node.x, other.y - node.y
+						local dist = math.sqrt(dx * dx + dy * dy)
+						if dist > 0 and dist < r * 2 then
+							local perp = math.sqrt(r * r - dist * dist / 4) * (orbit > 0 and 1 or -1)
+							link.arc = arcBetween(node, other, node.x + dx / 2 + perp * (dy / dist), node.y + dy / 2 - perp * (dx / dist), r)
+						end
+					elseif node.g == other.g and node.o == other.o and node.o > 0 and node.group then
+						link.arc = arcBetween(node, other, node.group.x * scale, node.group.y * scale, tree.orbitRadii[node.o + 1] * scale)
+					end
+					links[#links + 1] = link
+				end
+			end
+		end
 		for _, otherId in pairs(node.out or { }) do
 			local other = tree.nodes[tonumber(otherId)]
-			if other and isDrawable(node) and isDrawable(other)
-				and node.type ~= "ClassStart" and other.type ~= "ClassStart"
-				and node.type ~= "Mastery" and other.type ~= "Mastery"
-				and node.ascendancyName == other.ascendancyName then
+			if linkable(node, other) then
 				local link = { a = id, b = other.id }
 				-- Same rule as PassiveTreeClass:BuildConnector: an arc when both nodes
 				-- share a group and orbit and are less than half a circle apart.
@@ -530,45 +580,76 @@ local function treeArt(tree)
 		return result
 	end
 
+	local function artOf(node)
+		local art = asObject()
+		if node.type == "ClassStart" then
+			art.frame = asObject({ unalloc = asset("PSStartNodeBackgroundInactive"), alloc = asset(node.startArt) })
+		elseif node.type == "AscendClassStart" then
+			local name = "AscendancyMiddle"
+			local prefix = node.ascendancyName and tree.bloodlineSpritePrefixes and tree.bloodlineSpritePrefixes[node.ascendancyName]
+			if prefix and asset(prefix .. name) then name = prefix .. name end
+			art.frame = asObject({ unalloc = asset(name), alloc = asset(name) })
+		elseif node.type == "Socket" then
+			-- The socket's frame is its picture; a socketed jewel's art goes on top (tree.state).
+			local alt = node.expansionJewel and "Alt" or ""
+			local prefix = node.name == "Charm Socket" and "Azmeri" or ""
+			art.frame = asObject({
+				unalloc = asset(prefix .. (node.overlay["unalloc" .. alt] or "")),
+				path = asset(prefix .. (node.overlay["path" .. alt] or "")),
+				alloc = asset(prefix .. (node.overlay["alloc" .. alt] or "")),
+			})
+		elseif node.type == "Mastery" then
+			local ms = node.masterySprites
+			if node.masteryEffects and ms then
+				art.icon = asObject({
+					unalloc = sprite(ms.inactiveIcon and ms.inactiveIcon.masteryInactive),
+					alloc = sprite(ms.activeIcon and ms.activeIcon.masteryActiveSelected),
+				})
+				art.effect = sprite(ms.activeEffectImage and ms.activeEffectImage.masteryActiveEffect)
+			else
+				local icon = sprite(node.sprites and node.sprites.mastery)
+				art.icon = asObject({ unalloc = icon, alloc = icon })
+			end
+		elseif node.sprites then
+			local t = node.type:lower()
+			art.icon = asObject({ unalloc = sprite(node.sprites[t .. "Inactive"]), alloc = sprite(node.sprites[t .. "Active"]) })
+			art.frame = frames(node)
+			if node.isTattoo and node.effectSprites then art.effect = sprite(node.effectSprites.tattooActiveEffect) end
+		end
+		return art
+	end
+
 	local nodes = asObject()
 	for id, node in pairs(tree.nodes) do
 		if isDrawable(node) then
-			local art = asObject()
-			if node.type == "ClassStart" then
-				art.frame = asObject({ unalloc = asset("PSStartNodeBackgroundInactive"), alloc = asset(node.startArt) })
-			elseif node.type == "AscendClassStart" then
-				local name = "AscendancyMiddle"
-				local prefix = node.ascendancyName and tree.bloodlineSpritePrefixes and tree.bloodlineSpritePrefixes[node.ascendancyName]
-				if prefix and asset(prefix .. name) then name = prefix .. name end
-				art.frame = asObject({ unalloc = asset(name), alloc = asset(name) })
-			elseif node.type == "Socket" then
-				-- The socket's frame is its picture; a socketed jewel's art goes on top (tree.state).
-				local alt = node.expansionJewel and "Alt" or ""
-				local prefix = node.name == "Charm Socket" and "Azmeri" or ""
-				art.frame = asObject({
-					unalloc = asset(prefix .. (node.overlay["unalloc" .. alt] or "")),
-					path = asset(prefix .. (node.overlay["path" .. alt] or "")),
-					alloc = asset(prefix .. (node.overlay["alloc" .. alt] or "")),
-				})
-			elseif node.type == "Mastery" then
-				local ms = node.masterySprites
-				if node.masteryEffects and ms then
-					art.icon = asObject({
-						unalloc = sprite(ms.inactiveIcon and ms.inactiveIcon.masteryInactive),
-						alloc = sprite(ms.activeIcon and ms.activeIcon.masteryActiveSelected),
-					})
-					art.effect = sprite(ms.activeEffectImage and ms.activeEffectImage.masteryActiveEffect)
-				else
-					local icon = sprite(node.sprites and node.sprites.mastery)
-					art.icon = asObject({ unalloc = icon, alloc = icon })
-				end
-			elseif node.sprites then
-				local t = node.type:lower()
-				art.icon = asObject({ unalloc = sprite(node.sprites[t .. "Inactive"]), alloc = sprite(node.sprites[t .. "Active"]) })
-				art.frame = frames(node)
-				if node.isTattoo and node.effectSprites then art.effect = sprite(node.effectSprites.tattooActiveEffect) end
-			end
-			nodes[tostring(id)] = art
+			nodes[tostring(id)] = artOf(node)
+		end
+	end
+	-- Cluster jewel passives are made per build (PassiveSpec:BuildSubgraph) from the notables and
+	-- keystones in the tree data and the small passives in data.clusterJewels: load all their
+	-- pictures now, so tree.state can give each build's cluster passives their art.
+	local spriteTypes = { "normalActive", "normalInactive", "notableActive", "notableInactive",
+		"keystoneActive", "keystoneInactive", "mastery" }
+	local function loadIcon(icon)
+		local entries = icon and tree.spriteMap[icon]
+		if entries then
+			for _, spriteType in ipairs(spriteTypes) do sprite(entries[spriteType]) end
+		end
+	end
+	for _, node in pairs(tree.clusterNodeMap or { }) do loadIcon(node.icon) end
+	for _, node in pairs(tree.keystoneMap or { }) do loadIcon(node.icon) end
+	for _, jewel in pairs(data.clusterJewels and data.clusterJewels.jewels or { }) do
+		for _, skill in pairs(jewel.skills or { }) do
+			loadIcon(skill.icon)
+			loadIcon(skill.masteryIcon)
+		end
+	end
+	loadIcon("Art/2DArt/SkillIcons/passives/MasteryBlank.png")
+	for _, state in ipairs({ "unalloc", "path", "alloc" }) do
+		for _, overlay in pairs(tree.nodeOverlay or { }) do asset(overlay[state]) end
+		for _, alt in ipairs({ "", "Alt" }) do
+			local socket = tree.nodeOverlay and tree.nodeOverlay.Socket
+			if socket then asset(socket[state .. alt]) end
 		end
 	end
 
@@ -606,11 +687,21 @@ local function treeArt(tree)
 		if name:match("^JewelSocketActive") or name:match("^CharmSocketActive") then asset(name) end
 	end
 
-	return { treeVersion = tree.treeVersion, images = images, nodes = nodes, groups = groups, classArt = classArt }
+	return { treeVersion = tree.treeVersion, images = images, nodes = nodes, groups = groups, classArt = classArt }, artOf
+end
+
+-- Each tree's art (worked out once), and its artOf for cluster passives.
+local artCache = setmetatable({ }, { __mode = "k" })
+local function treeArtFor(tree)
+	if not artCache[tree] then
+		local result, artOf = treeArt(tree)
+		artCache[tree] = { result = result, artOf = artOf }
+	end
+	return artCache[tree]
 end
 
 methods["tree.art"] = function()
-	return treeArt(currentBuild().spec.tree)
+	return treeArtFor(currentBuild().spec.tree).result
 end
 
 local function stripColours(text)
@@ -868,7 +959,7 @@ end
 
 local function describeItem(item)
 	local influences = { }
-	for _, info in ipairs(itemLib.influenceInfo.all) do
+	for _, info in ipairs(itemLib.influenceInfo and itemLib.influenceInfo.all or { }) do -- none in PoE2
 		if item[info.key] then
 			influences[#influences + 1] = info.display
 		end
@@ -1028,9 +1119,34 @@ methods["build.skills"] = function()
 			end
 			slotSockets = #parts > 0 and table.concat(parts) or nil
 		end
+		-- Which of the group's skills is shown (PoB's "Main skill" dropdown, e.g. Blight or Vaal
+		-- Blight), and that skill's parts and stages (e.g. Blight's "Maximum Sustainable Stacks").
+		local selected = group.mainActiveSkill or 1
+		local parts, part, stages
+		local shown = group.displaySkillList and group.displaySkillList[selected]
+		local effect = shown and shown.activeEffect
+		if effect and effect.grantedEffect then
+			local srcInstance = effect.srcInstance or { }
+			local granted = effect.grantedEffect
+			if granted.parts and #granted.parts > 1 then
+				parts = { }
+				for i, p in ipairs(granted.parts) do parts[i] = p.name end
+				part = srcInstance.skillPart or 1
+				local partData = granted.parts[part]
+				if partData and partData.stages then
+					stages = srcInstance.skillStageCount or (shown.skillData and shown.skillData.stagesMax) or partData.stagesMin or 1
+				end
+			elseif skillFlagsOf(shown).multiStage then
+				stages = srcInstance.skillStageCount or (shown.skillData and (shown.skillData.stagesMax or shown.skillData.stagesMin)) or 1
+			end
+		end
 		groups[#groups + 1] = {
 			index = index,
 			label = group.displayLabel or group.label,
+			mainActiveSkill = selected,
+			parts = parts,
+			part = part,
+			stages = stages,
 			slot = group.slot,
 			slotItem = slotItem,
 			slotSockets = slotSockets,
@@ -1055,8 +1171,22 @@ end
 methods["build.setMainSkill"] = function(params)
 	local build = currentBuild()
 	local index = assert(tonumber(params.group), "params.group is required")
-	assert(build.skillsTab.socketGroupList[index], "No socket group " .. index)
+	local group = build.skillsTab.socketGroupList[index]
+	assert(group, "No socket group " .. index)
 	build.mainSocketGroup = index
+	-- Optional: which of the group's skills to show, its part, and its stage count (as PoB's
+	-- main skill, skill part and "Stages:" controls).
+	if params.skill then group.mainActiveSkill = tonumber(params.skill) end
+	if params.part or params.stages then
+		runCallback("OnFrame")
+		local shown = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+		local srcInstance = shown and shown.activeEffect and shown.activeEffect.srcInstance
+		if srcInstance then
+			if params.part then srcInstance.skillPart = tonumber(params.part) end
+			if params.stages then srcInstance.skillStageCount = tonumber(params.stages) end
+		end
+		build.buildFlag = true
+	end
 	build.modFlag = true
 	build.buildFlag = true
 	runCallback("OnFrame")
@@ -1073,7 +1203,7 @@ local function findDisplayStat(build, statId, actorName)
 	if not actor then return nil end
 	for _, statData in ipairs(list) do
 		local id = statData.stat and (statData.stat .. (statData.childStat and ("." .. statData.childStat) or ""))
-		if id == statId and matchFlags(statData.flag, statData.notFlag, actor.mainSkill.skillFlags) then
+		if id == statId and matchFlags(statData.flag, statData.notFlag, skillFlagsOf(actor.mainSkill)) then
 			return statData
 		end
 	end
@@ -1290,9 +1420,23 @@ local function treeStateOf(build)
 			end
 		end
 	end
+	-- Pictures for the cluster passives (their keys are all in tree.art).
+	local clusterArt = asObject()
+	if #clusterNodes > 0 then
+		local artOf = treeArtFor(tree).artOf
+		for _, subGraph in pairs(spec.subGraphs or { }) do
+			for _, node in ipairs(subGraph.nodes or { }) do
+				if node.x and node.y then
+					local ok, art = pcall(artOf, node)
+					if ok then clusterArt[tostring(node.id)] = art end
+				end
+			end
+		end
+	end
 	return {
 		treeVersion = spec.treeVersion,
 		className = spec.curClassName,
+		clusterArt = clusterArt,
 		ascendancy = spec.curAscendClassName,
 		allocated = allocated,
 		jewels = jewels,
@@ -1715,7 +1859,11 @@ local function parseItem(text, exact)
 	-- Like PoB's paste, keep the equipped item's anoint and Eldritch implicits on a
 	-- new item that has none; not for an edited item (exact), which is as shown.
 	if not exact then
-		itemsTab:CopyAnointsAndEldritchImplicits(item, main.migrateEldritchImplicits, false)
+		if itemsTab.CopyAnointsAndEldritchImplicits then
+			itemsTab:CopyAnointsAndEldritchImplicits(item, main.migrateEldritchImplicits, false)
+		elseif itemsTab.CopyAnointsAndAugments then -- Path of Exile 2
+			itemsTab:CopyAnointsAndAugments(item, main.migrateAugments, false)
+		end
 	end
 	item:NormaliseQuality()
 	item:BuildModList()
@@ -2615,7 +2763,7 @@ local function tradeItemText(item)
 	for _, mod in ipairs(item.scourgeMods) do table.insert(rawLines, "{scourge}" .. line(mod)) end
 	for _, mod in ipairs(item.implicitMods) do table.insert(rawLines, line(mod)) end
 	for _, mod in ipairs(item.explicitMods) do table.insert(rawLines, line(mod)) end
-	for _, info in ipairs(itemLib.influenceInfo.all) do
+	for _, info in ipairs(itemLib.influenceInfo and itemLib.influenceInfo.all or { }) do -- none in PoE2
 		local key = tradeInfluenceKeys[info.key]
 		if key and ((item.influences and item.influences[key]) or item[key]) then
 			table.insert(rawLines, info.display .. " Item")
@@ -2742,6 +2890,7 @@ local function timelessChoices(build, controls)
 end
 
 methods["timeless.options"] = function(params)
+	if IS_POE2 then userError("The Timeless jewel finder isn't available for Path of Exile 2 builds yet.") end
 	return withTimelessPopup(params, timelessChoices)
 end
 
@@ -2903,7 +3052,7 @@ methods["craft.bases"] = function()
 		end
 	end
 	local influences = { }
-	for _, info in ipairs(itemLib.influenceInfo.all) do
+	for _, info in ipairs(itemLib.influenceInfo and itemLib.influenceInfo.all or { }) do -- none in PoE2
 		influences[#influences + 1] = { key = info.key, name = info.display }
 	end
 	local stats = { }
@@ -2932,7 +3081,7 @@ local function craftItem(params)
 	item.title = (type(params.title) == "string" and params.title:match("%S")) and params.title or "New Item"
 	item.itemLevel = math.max(1, math.min(100, tonumber(params.itemLevel) or 86))
 	for _, key in ipairs(params.influences or { }) do
-		for _, info in ipairs(itemLib.influenceInfo.all) do
+		for _, info in ipairs(itemLib.influenceInfo and itemLib.influenceInfo.all or { }) do -- none in PoE2
 			if info.key == key then item[key] = true end
 		end
 	end
@@ -2995,7 +3144,7 @@ local function modInfluence(item, mod)
 	if not tags or not mod.weightKey then return nil end
 	for i, key in ipairs(mod.weightKey) do
 		if (mod.weightVal[i] or 0) > 0 then
-			for _, info in ipairs(itemLib.influenceInfo.all) do
+			for _, info in ipairs(itemLib.influenceInfo and itemLib.influenceInfo.all or { }) do -- none in PoE2
 				if tags[info.key] == key then return info.display end
 			end
 		end
@@ -3447,6 +3596,10 @@ methods["shutdown"] = function()
 	running = false
 	return { }
 end
+
+-- Path of Building for Path of Exile 2 is the same program with PoE2's data; its tree versions
+-- are 0_x and 1_x (PoE1's are 3_x). A few methods differ between the two (see IS_POE2).
+IS_POE2 = tostring(latestTreeVersion or ""):match("^[012]_") ~= nil
 
 send({ event = "ready", result = methods["engine.info"]() })
 

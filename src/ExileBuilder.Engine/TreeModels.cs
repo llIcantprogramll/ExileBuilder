@@ -63,6 +63,7 @@ public sealed record TreeState(
     [property: JsonPropertyName("jewelRadii")] IReadOnlyDictionary<string, JewelRadius>? JewelRadii = null,
     [property: JsonPropertyName("radii")] IReadOnlyList<JewelRadius>? Radii = null,
     [property: JsonPropertyName("socketJewels")] IReadOnlyDictionary<string, SocketJewel>? SocketJewels = null,
+    [property: JsonPropertyName("clusterArt")] IReadOnlyDictionary<string, TreeNodeArt>? ClusterArt = null,
     [property: JsonPropertyName("clusterNodes")] IReadOnlyList<TreeNode>? ClusterNodes = null,
     [property: JsonPropertyName("clusterLinks")] IReadOnlyList<TreeLink>? ClusterLinks = null);
 

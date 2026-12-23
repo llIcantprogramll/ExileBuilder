@@ -73,6 +73,12 @@ public sealed class PassiveTreeView : Control
     private IReadOnlyList<JewelRadius> _radii = [];
     private IReadOnlyDictionary<string, SocketJewel> _socketJewels = new Dictionary<string, SocketJewel>();
 
+    /// <summary>Pictures for this build's cluster jewel passives (made per build, so not in the tree's art).</summary>
+    private Dictionary<int, TreeNodeArt> _clusterArt = [];
+
+    private bool TryGetNodeArt(TreeArtSet art, int id, out TreeNodeArt nodeArt) =>
+        art.Nodes.TryGetValue(id, out nodeArt!) || _clusterArt.TryGetValue(id, out nodeArt!);
+
     public PassiveTreeView()
     {
         ClipToBounds = true;
@@ -100,6 +106,9 @@ public sealed class PassiveTreeView : Control
         tree = _mergedTree!;
         _jewelRadii = state.JewelRadii ?? new Dictionary<string, JewelRadius>();
         _socketJewels = state.SocketJewels ?? new Dictionary<string, SocketJewel>();
+        _clusterArt = (state.ClusterArt ?? new Dictionary<string, TreeNodeArt>())
+            .Where(n => int.TryParse(n.Key, out _))
+            .ToDictionary(n => int.Parse(n.Key), n => n.Value);
         _radii = state.Radii ?? [];
         if (!ReferenceEquals(tree, _tree))
         {
@@ -757,7 +766,7 @@ public sealed class PassiveTreeView : Control
                 var r = RadiusOf(hovered) + 12;
                 context.DrawEllipse(null, new Pen(Brushes.White, Math.Max(6, 1.5 / _scale)), new Point(hovered.X, hovered.Y), r, r);
             }
-            DrawTooltip(context, hovered, size);
+            if (TooltipReady(hovered)) DrawTooltip(context, hovered, size);
         }
     }
 
@@ -849,6 +858,10 @@ public sealed class PassiveTreeView : Control
             {
                 context.DrawGeometry(fill, new Pen(Palette.Brush(stroke), Math.Max(thickness, 0.8 / _drawScale)), geometry);
             }
+            foreach (var node in _tree!.Nodes)
+            {
+                if (node.Type == "Socket" && _allocated.Contains(node.Id)) DrawSocketedJewel(context, node);
+            }
 
             DrawCompareRings(context);
             if (_searchRings is not null)
@@ -894,16 +907,16 @@ public sealed class PassiveTreeView : Control
 
             foreach (var node in _tree!.Nodes)
             {
-                if (_allocated.Contains(node.Id) && art.Nodes.TryGetValue(node.Id, out var nodeArt) && nodeArt.Effect is { } effect)
+                if (_allocated.Contains(node.Id) && TryGetNodeArt(art, node.Id, out var nodeArt) && nodeArt.Effect is { } effect)
                 {
                     DrawPicture(context, art, effect, node.X, node.Y, view);
                 }
             }
             foreach (var node in _tree.Nodes)
             {
-                if (!art.Nodes.TryGetValue(node.Id, out var nodeArt))
+                if (!TryGetNodeArt(art, node.Id, out var nodeArt))
                 {
-                    // Cluster jewel passives have no picture in PoB's tree data: plain circles.
+                    // A cluster jewel passive without a picture: a plain circle.
                     if (node.Id >= 65536)
                     {
                         var on = _allocated.Contains(node.Id);
@@ -919,7 +932,8 @@ public sealed class PassiveTreeView : Control
                 var frame = allocated ? nodeArt.Frame?.Alloc ?? nodeArt.Frame?.Unalloc : nodeArt.Frame?.Unalloc;
                 DrawPicture(context, art, icon, node.X, node.Y, view);
                 DrawPicture(context, art, frame, node.X, node.Y, view);
-                if (allocated && node.Type == "Socket" && _jewels.TryGetValue(node.Id.ToString(), out var jewel))
+                if (allocated && node.Type == "Socket" && !DrawSocketedJewel(context, node)
+                    && _jewels.TryGetValue(node.Id.ToString(), out var jewel))
                 {
                     DrawPicture(context, art, jewel, node.X, node.Y, view);
                 }
@@ -931,6 +945,34 @@ public sealed class PassiveTreeView : Control
                 context.DrawGeometry(null, new Pen(Palette.Brush(Palette.Search), Math.Max(12, 2.5 / _drawScale)), _searchRings);
             }
         }
+    }
+
+    /// <summary>
+    /// The jewel in a socket, as ExileBuilder's icon for its kind (cluster by size, Timeless, Abyss,
+    /// or a gem in its colour), outlined in its rarity colour; uniques also get an orange ring.
+    /// Returns false when the socket is empty.
+    /// </summary>
+    private bool DrawSocketedJewel(DrawingContext context, TreeNode node)
+    {
+        if (!_socketJewels.TryGetValue(node.Id.ToString(), out var jewel)) return false;
+        var rarity = jewel.Rarity switch
+        {
+            "UNIQUE" => Color.Parse("#E0883A"),
+            "RARE" => Color.Parse("#E2D36B"),
+            "MAGIC" => Color.Parse("#9A9AFF"),
+            "RELIC" => Color.Parse("#7FE0A0"),
+            _ => Color.Parse("#D8D8D8"),
+        };
+        var r = RadiusOf(node) * (_art is null ? 1.3 : 0.9);
+        var centre = new Point(node.X, node.Y);
+        context.DrawEllipse(Palette.Brush(Color.FromArgb(235, 18, 17, 15)), null, centre, r, r);
+        if (jewel.Rarity is "UNIQUE" or "RELIC")
+        {
+            context.DrawEllipse(null, new Pen(Palette.Brush(rarity), Math.Max(r * 0.12, 1.2 / _drawScale)), centre, r, r);
+        }
+        var half = r * 0.8;
+        ItemIcon.DrawJewel(context, jewel.Base, rarity, new Rect(node.X - half, node.Y - half, 2 * half, 2 * half));
+        return true;
     }
 
     /// <summary>The part of the tree (in tree units) the cached image covers, to skip pictures outside it.</summary>
@@ -1070,6 +1112,7 @@ public sealed class PassiveTreeView : Control
 
         var x = _tooltipOnLeft ? _hoverPoint.X - width - 18 : _hoverPoint.X + 18;
         if (x + width > size.Width - 8) x = _hoverPoint.X - width - 18;
+        if (x < 8) x = Math.Min(_hoverPoint.X + 18, size.Width - width - 8);
         x = Math.Max(8, x);
         var y = Math.Max(TooltipTopInset, _hoverPoint.Y + 18);
         if (y + height > bottom) y = Math.Max(TooltipTopInset, bottom - height);
@@ -1210,6 +1253,36 @@ public sealed class PassiveTreeView : Control
 
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
     private bool _tooltipOnLeft;
+    private DateTime _hoverStarted;
+    private DispatcherTimer? _tooltipTimer;
+
+    // How long to wait for PoB's stat changes before showing a node's tooltip without them. Showing
+    // it at once and then growing it when they arrive (a moment later) made it jump about.
+    private static readonly TimeSpan TooltipWait = TimeSpan.FromMilliseconds(220);
+
+    /// <summary>
+    /// Whether to show the hovered node's tooltip now: once its stat changes are in, or after a
+    /// short wait (they might not come, for example while PoB is busy).
+    /// </summary>
+    private bool TooltipReady(TreeNode hovered)
+    {
+        if (_preview?.Node == hovered.Id) return true;
+        var waited = DateTime.UtcNow - _hoverStarted;
+        if (waited >= TooltipWait) return true;
+        _tooltipTimer ??= new DispatcherTimer(DispatcherPriority.Normal);
+        _tooltipTimer.Stop();
+        _tooltipTimer.Interval = TooltipWait - waited + TimeSpan.FromMilliseconds(5);
+        _tooltipTimer.Tick -= TooltipTimerTick;
+        _tooltipTimer.Tick += TooltipTimerTick;
+        _tooltipTimer.Start();
+        return false;
+    }
+
+    private void TooltipTimerTick(object? sender, EventArgs e)
+    {
+        _tooltipTimer?.Stop();
+        InvalidateVisual();
+    }
     private DispatcherTimer? _unhoverTimer;
 
     private void SetHovered(TreeNode? node, Point position)
@@ -1224,8 +1297,13 @@ public sealed class PassiveTreeView : Control
         {
             _preview = null;
             _previewPath = [];
-            // Pick the tooltip's side once per node, so it doesn't jump while the pointer moves.
-            _tooltipOnLeft = position.X + 18 + 420 > Bounds.Width - 8;
+            // Keep the tooltip on the same side of the pointer from node to node, and switch only when
+            // it wouldn't fit there: switching back and forth looks like flicker.
+            if (_tooltipOnLeft ? position.X - 18 - 420 < 8 : position.X + 18 + 420 > Bounds.Width - 8)
+            {
+                _tooltipOnLeft = !_tooltipOnLeft;
+            }
+            _hoverStarted = DateTime.UtcNow;
             HoveredNodeChanged?.Invoke(node);
         }
         InvalidateVisual();

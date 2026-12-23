@@ -120,6 +120,13 @@ public sealed class EngineClient : IAsyncDisposable
     public Task<BuildSummary> SetMainSkillAsync(int group, CancellationToken ct = default) =>
         CallAsync<BuildSummary>("build.setMainSkill", new { group }, ct);
 
+    /// <summary>
+    /// Makes a socket group the main skill and picks which of its skills is shown (1-based, e.g.
+    /// Blight or Vaal Blight), the skill's part and its stage count. Null leaves a setting as it is.
+    /// </summary>
+    public Task<BuildSummary> SetMainSkillAsync(int group, int? skill, int? part, int? stages, CancellationToken ct = default) =>
+        CallAsync<BuildSummary>("build.setMainSkill", new { group, skill, part, stages }, ct);
+
     /// <summary>PoB's breakdown of one sidebar stat (<see cref="StatRow.Stat"/>) for the player or minion.</summary>
     public Task<StatBreakdown> GetBreakdownAsync(string stat, string? actor = null, CancellationToken ct = default) =>
         CallAsync<StatBreakdown>("build.breakdown", new { stat, actor }, ct);

@@ -1,13 +1,14 @@
 # ExileBuilder
 
-**A modern Windows build planner for Path of Exile 1, powered by Path of Building's engine.**
+**A modern Windows build planner for Path of Exile 1 and 2, powered by Path of Building's engine.**
 
 [![Latest release](https://img.shields.io/github/v/release/llIcantprogramll/ExileBuilder?label=download)](https://github.com/llIcantprogramll/ExileBuilder/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-amber)](LICENSE)
 ![Windows](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-blue)
 
 ExileBuilder doesn't guess at Path of Exile's maths. It runs
-[Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding)'s own calculation engine,
+[Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding)'s own calculation engine
+(and [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) for Path of Exile 2 builds),
 unmodified, so every number (DPS, life, effective hit pool, resistances, all of it) matches Path of Building exactly.
 On top of that engine it puts a new, modern interface and a few things PoB doesn't do.
 
@@ -20,7 +21,8 @@ On top of that engine it puts a new, modern interface and a few things PoB doesn
    .NET needed. Windows may show "Windows protected your PC" because the installer isn't code-signed: choose
    **More info**, then **Run anyway**.
 3. The first time you open a build, ExileBuilder downloads Path of Building's engine from PoB's GitHub page
-   (a few hundred MB, once).
+   (a few hundred MB, once). The first time you open a Path of Exile 2 build, it downloads Path of Building (PoE2)
+   the same way (about 500 MB, once).
 
 ExileBuilder checks for new versions when it starts and installs them in one click (Settings > Updates).
 
@@ -54,6 +56,15 @@ ExileBuilder checks for new versions when it starts and installs them in one cli
 - All of PoB's configuration options, showing only those that matter for the build.
 - A stats sidebar where every number opens PoB's breakdown of how it's calculated, plus a full Calcs page.
 
+**Path of Exile 2** (new in 1.1, being built out)
+- Open PoE2 build codes, pobb.in, poe.ninja / poe2.ninja, Maxroll, pob.codes and poe2db links, or your PoE2 builds
+  folder (Builds page: *Path of Exile 2*). ExileBuilder recognises a PoE2 build and switches to Path of Building (PoE2)
+  by itself; a **PoE2** badge shows next to the build's name.
+- Start new PoE2 builds, edit the PoE2 passive tree (all classes, ascendancies and PoE2's curved connections), gems,
+  items and configuration, with the stats sidebar, breakdowns, Calcs and Compare.
+- Not yet for PoE2: tree pictures (the tree is drawn plain), the Timeless jewel finder, character import, and
+  PoE2-specific item and skill pages (charms, runes, supports without levels). These are planned for 1.2 and 1.3.
+
 **Compare builds**
 - Paste a guide's build next to yours: the key numbers side by side, every difference ranked by what it would do for
   *your* build (one click to adopt it), and their passive tree drawn underneath yours.
@@ -72,7 +83,8 @@ ExileBuilder (C#, Avalonia)  --JSON lines-->  engine host process
 `engine/bridge.lua` starts Path of Building without its window and answers requests ("load this build",
 "allocate this passive", "what would this item change"). Wherever it can, it calls PoB's own functions rather than
 re-implementing them. Every change is checked against PoB's unmodified test harness: PoB's sample builds plus a set
-of real builds (20 during development) must match PoB on every calculated value.
+of real builds (20 during development) must match PoB on every calculated value. Path of Exile 2 builds are checked the
+same way against Path of Building (PoE2), with the builds in `tests/builds-poe2` (`ExileBuilder.Spike --poe2 --regression`).
 
 | Folder | What's in it |
 | --- | --- |
@@ -80,9 +92,9 @@ of real builds (20 during development) must match PoB on every calculated value.
 | `src/ExileBuilder.Engine` | Starting and talking to the engine, build codes, character import, settings |
 | `src/ExileBuilder.EngineHost` | The small program that runs PoB's engine |
 | `src/ExileBuilder.Spike` | Command-line tool, including the `--regression` check |
-| `engine/` | `bridge.lua`, `reference.lua` (PoB's own harness, for the regression check), `natives.lua`, and the pinned PoB version |
+| `engine/` | `bridge.lua`, `reference.lua` (PoB's own harness, for the regression check), `natives.lua`, and the pinned PoB versions (`pob-version.txt` for PoE1, `pob2-version.txt` for PoE2) |
 | `tools/` | `ExileBuilder.Snapshot` (renders the UI to a PNG, for testing) and `release.sh` (builds the installer) |
-| `tests/` | Unit tests, and `tests/builds` for regression builds |
+| `tests/` | Unit tests, `tests/builds` for regression builds, and `tests/builds-poe2` for Path of Exile 2 regression builds |
 
 ## Building from source
 

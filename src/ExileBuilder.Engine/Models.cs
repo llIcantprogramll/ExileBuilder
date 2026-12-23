@@ -7,7 +7,12 @@ namespace ExileBuilder.Engine;
 public sealed record EngineInfo(
     [property: JsonPropertyName("pobVersion")] string? PobVersion,
     [property: JsonPropertyName("pobBranch")] string? PobBranch,
-    [property: JsonPropertyName("latestTreeVersion")] string? LatestTreeVersion);
+    [property: JsonPropertyName("latestTreeVersion")] string? LatestTreeVersion,
+    [property: JsonPropertyName("game")] string? GameName = null)
+{
+    /// <summary>The game this engine is for.</summary>
+    public Game Game => GameInfo.FromEngineName(GameName);
+}
 
 public sealed record BuildSummary(
     [property: JsonPropertyName("className")] string? ClassName,

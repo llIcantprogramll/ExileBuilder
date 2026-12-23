@@ -13,6 +13,7 @@ if (args.Length < 2)
 string input = args[0], output = args[1];
 string? search = null, hover = null, sizeArg = null, tab = null, breakdown = null;
 int mainSkill = 0;
+var showChooser = false;
 var clickNodes = new List<int>();
 int hoverNode = 0;
 string? savePath = null;
@@ -35,6 +36,11 @@ for (var i = 2; i < args.Length; i++)
         case "--main-skill": mainSkill = int.Parse(args[++i]); break;
         case "--click-node": clickNodes.Add(int.Parse(args[++i])); break;
         case "--hover-node": hoverNode = int.Parse(args[++i]); break;
+        case "--hover-sweep": skillOps.Add("hoversweep:" + args[++i]); break;   // number of moves
+        case "--skill-choice": skillOps.Add("skillchoice:" + args[++i]); break; // group,skill,part,stages (0 = leave)
+        case "--builds-game": skillOps.Add("buildsgame:" + args[++i]); break;  // 1 or 2: the Builds page's game
+        case "--show-chooser": showChooser = true; break;                   // show the start screen (Path of Exile 1 or 2)
+        case "--zoom-node": skillOps.Add("zoomnode:" + args[++i]); break;      // id,steps: zoom in around a node
         case "--save": savePath = args[++i]; break;
         case "--set-gem": skillOps.Add("set:" + args[++i]); break;
         case "--add-gem": skillOps.Add("add:" + args[++i]); break;
@@ -82,7 +88,7 @@ Dispatcher.UIThread.Post(async () =>
     try
     {
         var size = (sizeArg ?? "1440x900").Split('x').Select(double.Parse).ToArray();
-        var window = new MainWindow { Width = size[0], Height = size[1] };
+        var window = new MainWindow { Width = size[0], Height = size[1], AskGameAtStart = showChooser };
         window.Show();
         if (engineDownload)
         {
@@ -100,6 +106,14 @@ Dispatcher.UIThread.Post(async () =>
                     }
                 }
             });
+        }
+        if (showChooser)
+        {
+            // Picture the start screen, then pick the game given as the build argument ("poe1"/"poe2").
+            await Pump(1200);
+            window.CaptureRenderedFrame()?.Save(output.Replace(".png", "-chooser.png"));
+            window.ChooseGameForTest(input == "poe2" ? ExileBuilder.Engine.Game.Poe2 : ExileBuilder.Engine.Game.Poe1);
+            input = "none";
         }
         await window.WhenEngineReady();
         if (input == "new") await window.NewBuildAsync();
@@ -195,6 +209,75 @@ Dispatcher.UIThread.Post(async () =>
                     if (parts[1] == "diff") window.DiffToggle.IsChecked = true;
                     await Pump(500);
                     break;
+                case "hoversweep":
+                {
+                    // Moves the pointer across the tree in small steps, like a user, and reports
+                    // anything that would show as a flicker: tree redraws and slow frames.
+                    window.MainTabs.SelectedIndex = 1;
+                    await Pump(800);
+                    var b = window.TreeView.Bounds;
+                    var rebuilds = 0; var last = window.TreeView.LastCacheRebuild; var slow = 0; double worst = 0;
+                    var hoverChanges = 0; ExileBuilder.Engine.TreeNode? lastHover = null;
+                    var steps = int.Parse(parts[1]);
+                    for (var step = 0; step < steps; step++)
+                    {
+                        var t = step / (double)steps;
+                        var at = window.TreeView.TranslatePoint(new Point(b.Width * (0.1 + 0.8 * t), b.Height * (0.3 + 0.4 * Math.Sin(t * 20))), window) ?? default;
+                        var (ms0, c0) = window.TreeView.RenderStats;
+                        window.MouseMove(at);
+                        Dispatcher.UIThread.RunJobs();
+                        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                        await Task.Delay(16);
+                        Dispatcher.UIThread.RunJobs();
+                        var (ms1, c1) = window.TreeView.RenderStats;
+                        if (c1 > c0) { var per = (ms1 - ms0) / (c1 - c0); worst = Math.Max(worst, per); if (per > 30) slow++; }
+                        if (window.TreeView.LastCacheRebuild != last) { rebuilds++; last = window.TreeView.LastCacheRebuild; }
+                        if (window.TreeView.HoveredNode != lastHover) { hoverChanges++; lastHover = window.TreeView.HoveredNode; }
+                    }
+                    Console.WriteLine($"  sweep: {steps} moves, {hoverChanges} hover changes, {rebuilds} tree redraws, {slow} slow frames, worst {worst:F1} ms");
+                    break;
+                }
+                case "skillchoice":
+                {
+                    var v = parts[1].Split(',').Select(int.Parse).ToArray();
+                    int? Opt(int i) => i < v.Length && v[i] > 0 ? v[i] : null;
+                    await window.SetMainSkillAsync(v[0], Opt(1), Opt(2), Opt(3));
+                    await Pump(500);
+                    break;
+                }
+                case "buildsgame":
+                {
+                    window.BuildsPanel.ShowGame(parts[1] == "2" ? ExileBuilder.Engine.Game.Poe2 : ExileBuilder.Engine.Game.Poe1);
+                    window.MainTabs.SelectedIndex = 0;
+                    await Pump(400);
+                    break;
+                }
+                case "zoomnode":
+                {
+                    var z = parts[1].Split(',');
+                    window.MainTabs.SelectedIndex = 1;
+                    await Pump(800);
+                    {
+                        // Drag the node to the middle of the tree first.
+                        var b = window.TreeView.Bounds;
+                        var centre = window.TreeView.TranslatePoint(new Point(b.Width / 2, b.Height / 2), window) ?? default;
+                        var nodeAt = window.TreeView.TranslatePoint(window.TreeView.ScreenPointOf(int.Parse(z[0])) ?? default, window) ?? default;
+                        var d = centre - nodeAt;
+                        window.MouseDown(centre, Avalonia.Input.MouseButton.Left);
+                        for (var step = 1; step <= 6; step++) window.MouseMove(centre + d * step / 6);
+                        window.MouseUp(centre + d, Avalonia.Input.MouseButton.Left);
+                        await Pump(400);
+                    }
+                    for (var step = 0; step < int.Parse(z[1]); step++)
+                    {
+                        var at = window.TreeView.TranslatePoint(window.TreeView.ScreenPointOf(int.Parse(z[0])) ?? default, window) ?? default;
+                        window.MouseWheel(at, new Vector(0, 1));
+                        await Pump(150);
+                    }
+                    window.MouseMove(new Point(2, 2));
+                    await Pump(800);
+                    break;
+                }
                 case "fastpan":
                 {
                     var d = parts[1].Split(',').Select(double.Parse).ToArray();

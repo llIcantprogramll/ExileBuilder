@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -32,6 +33,36 @@ public sealed class BuildsView : DockPanel
     /// <summary>Raised when the user asks to import a character from their Path of Exile account.</summary>
     public event Action? ImportCharacter;
 
+    /// <summary>Raised when the user switches between Path of Exile 1 and 2 builds.</summary>
+    public event Action<Game>? GameChosen;
+
+    /// <summary>The game whose builds are listed (and that "New build" starts).</summary>
+    public Game Game { get; private set; } = Game.Poe1;
+
+    private readonly Button _importCharacter = new() { Content = "Import character" };
+    private readonly ToggleButton _poe1 = GameToggle("Path of Exile 1");
+    private readonly ToggleButton _poe2 = GameToggle("Path of Exile 2");
+
+    private static ToggleButton GameToggle(string label) => new()
+    {
+        Content = label,
+        FontSize = 12.5,
+        Padding = new Thickness(12, 5),
+        CornerRadius = new CornerRadius(0),
+    };
+
+    /// <summary>Shows the game's builds (raising <see cref="GameChosen"/> when it changes).</summary>
+    public void ShowGame(Game game, bool raise = true)
+    {
+        _poe1.IsChecked = game == Game.Poe1;
+        _poe2.IsChecked = game == Game.Poe2;
+        // Character import reads Path of Exile 1 profiles only (for now).
+        _importCharacter.IsVisible = game == Game.Poe1;
+        if (game == Game) return;
+        Game = game;
+        if (raise) GameChosen?.Invoke(game);
+    }
+
     public BuildsView()
     {
         Background = Palette.Brush(Palette.Background);
@@ -39,7 +70,8 @@ public sealed class BuildsView : DockPanel
         var newBuild = new Button { Content = "New build", Classes = { "accent" } };
         ToolTip.SetTip(newBuild, "Start a new build from scratch (Ctrl+N)");
         newBuild.Click += (_, _) => NewBuild?.Invoke();
-        var importCharacter = new Button { Content = "Import character" };
+        ToolTip.SetTip(newBuild, "Start a new build from scratch for the game chosen above (Ctrl+N)");
+        var importCharacter = _importCharacter;
         ToolTip.SetTip(importCharacter, "Import a character from your Path of Exile profile (Ctrl+I)");
         importCharacter.Click += (_, _) => ImportCharacter?.Invoke();
         var refresh = new Button { Content = "Refresh" };
@@ -50,7 +82,18 @@ public sealed class BuildsView : DockPanel
         var openOther = new Button { Content = "Open other file..." };
         openOther.Click += (_, _) => OpenOtherFile?.Invoke();
 
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto"), ColumnSpacing = 8, Margin = new Thickness(16, 12, 16, 8) };
+        _poe1.IsChecked = true;
+        _poe1.CornerRadius = new CornerRadius(4, 0, 0, 4);
+        _poe2.CornerRadius = new CornerRadius(0, 4, 4, 0);
+        _poe1.Click += (_, _) => ShowGame(Game.Poe1);
+        _poe2.Click += (_, _) => ShowGame(Game.Poe2);
+        ToolTip.SetTip(_poe1, "Path of Exile 1 builds (Path of Building's builds folder)");
+        ToolTip.SetTip(_poe2, "Path of Exile 2 builds (Path of Building for PoE2's builds folder)");
+        var games = new StackPanel { Orientation = Orientation.Horizontal, Children = { _poe1, _poe2 }, Margin = new Thickness(16, 12, 16, 0) };
+        SetDock(games, Dock.Top);
+        Children.Add(games);
+
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto"), ColumnSpacing = 8, Margin = new Thickness(16, 10, 16, 8) };
         header.Children.Add(_search);
         Grid.SetColumn(_folderText, 1);
         _folderText.Margin = new Thickness(8, 0);

@@ -42,7 +42,8 @@ public static class BuildCode
     }
 
     /// <summary>
-    /// Turns a pobb.in or pastebin link into the URL of its raw build code,
+    /// Turns a pobb.in, pastebin, pob.codes, poe.ninja / poe2.ninja, Maxroll (PoE2) or poe2db link
+    /// into the URL of its raw build code,
     /// or returns null if <paramref name="text"/> isn't a supported link.
     /// </summary>
     public static Uri? RawLinkFor(string text)
@@ -51,11 +52,21 @@ public static class BuildCode
         {
             return null;
         }
-        var id = uri.AbsolutePath.Trim('/').Split('/')[^1];
+        var path = uri.AbsolutePath.Trim('/');
+        var segments = path.Split('/');
+        var id = segments[^1];
+        if (id.Length == 0) return null;
+        // The sites Path of Building (PoE1 and PoE2) imports from (Modules/BuildSiteTools.lua).
         return uri.Host.ToLowerInvariant() switch
         {
             "pobb.in" or "www.pobb.in" => new Uri($"https://pobb.in/{id}/raw"),
             "pastebin.com" or "www.pastebin.com" => new Uri($"https://pastebin.com/raw/{id}"),
+            "pob.codes" or "www.pob.codes" when path.StartsWith("b/") => new Uri($"https://api.pob.codes/{id}/raw"),
+            "poe2.ninja" or "www.poe2.ninja" when path.StartsWith("pob/") => new Uri($"https://poe.ninja/poe2/pob/raw/{id}"),
+            "poe.ninja" or "www.poe.ninja" when path.StartsWith("poe2/pob/") => new Uri($"https://poe.ninja/poe2/pob/raw/{id}"),
+            "poe.ninja" or "www.poe.ninja" when path.StartsWith("pob/") => new Uri($"https://poe.ninja/pob/raw/{id}"),
+            "maxroll.gg" or "www.maxroll.gg" when path.StartsWith("poe2/pob/") => new Uri($"https://maxroll.gg/poe2/api/pob/{id}"),
+            "poe2db.tw" or "www.poe2db.tw" when path.StartsWith("pob/") => new Uri($"https://poe2db.tw/pob/{id}/raw"),
             _ => null,
         };
     }

@@ -7,6 +7,7 @@ TestResults/
 
 # Downloaded by setup.ps1
 engine/PathOfBuilding/
+engine/PathOfBuilding-PoE2/
 
 # Your own build codes for the regression check (personal, not shared)
 tests/builds/links.txt

@@ -72,6 +72,18 @@ public sealed class CharacterBar : Border
 
     public event Action<bool>? ShowArtChanged;
 
+    /// <summary>
+    /// Whether the open build's tree has pictures ExileBuilder can draw (not yet for Path of Exile 2,
+    /// whose tree pictures are in a different format). Without them the toggle is greyed out.
+    /// </summary>
+    public void SetArtAvailable(bool available)
+    {
+        _art.IsEnabled = available;
+        ToolTip.SetTip(_art, available
+            ? "Draw Path of Building's passive tree pictures (from your Path of Building download)"
+            : "Path of Exile 2 tree pictures aren't supported yet, so the tree is drawn plain");
+    }
+
     public event Action<int>? ClassChosen;
     public event Action<int>? AscendancyChosen;
     public event Action<int>? SecondaryAscendancyChosen;

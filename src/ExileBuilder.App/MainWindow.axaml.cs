@@ -11,7 +11,8 @@ namespace ExileBuilder.App;
 
 public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEditor, ICompareHost, ITimelessHost, ICalcsHost, ISettingsHost
 {
-    private readonly Func<EngineOptions> _engineOptions;
+    private readonly Func<Game, EngineOptions> _engineOptions;
+    private Game _game = Game.Poe1;     // the game the running engine (and the open build) is for
     private readonly SemaphoreSlim _engineLock = new(1, 1);
     private readonly Dictionary<string, TreeData> _treeCache = [];
     private EngineClient? _engine;
@@ -38,7 +39,9 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
 
     public MainWindow() : this(DefaultEngineOptions) { }
 
-    public MainWindow(Func<EngineOptions> engineOptions)
+    public MainWindow(Func<EngineOptions> engineOptions) : this(_ => engineOptions()) { }
+
+    public MainWindow(Func<Game, EngineOptions> engineOptions)
     {
         _engineOptions = engineOptions;
         InitializeComponent();
@@ -113,10 +116,16 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
         Opened += (_, _) =>
         {
             var settings = ExileBuilderSettings.Load();
-            BuildsPanel.Refresh(settings.BuildsFolder is { } folder && Directory.Exists(folder) ? folder : BuildLibrary.LocateBuildsFolder());
+            BuildsPanel.Refresh(BuildsFolderFor(Game.Poe1));
+            BuildsPanel.GameChosen += async game =>
+            {
+                BuildsPanel.Refresh(BuildsFolderFor(game));
+                // Nothing open yet: load that game's Path of Building now, so it's ready.
+                if (_currentTree is null && game != _game) await SwitchGameAsync(game);
+            };
             CharacterPanel.SetShowArt(settings.ShowTreeArt);
             MainTabs.SelectedIndex = 0;
-            _engineStart = StartEngineAsync();
+            _engineStart = StartChosenGameAsync(settings);
             if (settings.CheckForUpdates) _ = CheckForUpdatesAfterStartAsync();
         };
         Closing += async (_, e) =>
@@ -223,9 +232,9 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     }
 
     /// <summary>The ExileBuilder folder layout, with the console engine host next to this app.</summary>
-    private static EngineOptions DefaultEngineOptions()
+    private static EngineOptions DefaultEngineOptions(Game game)
     {
-        var located = EngineOptions.Locate();
+        var located = EngineOptions.Locate(null, game);
         var host = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "ExileBuilder.EngineHost.exe" : "ExileBuilder.EngineHost");
         return new EngineOptions
         {
@@ -236,6 +245,43 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
         };
     }
 
+    /// <summary>Ask which game to build for when ExileBuilder starts (the snapshot tool turns this off).</summary>
+    public bool AskGameAtStart { get; set; } = true;
+
+    /// <summary>Picks a game on the start screen (snapshot tool).</summary>
+    public void ChooseGameForTest(Game game) => GameChooser.ChooseForTest(game);
+
+    internal static string GameKey(Game game) => game == Game.Poe2 ? "poe2" : "poe1";
+
+    internal static Game? GameFromKey(string? key) => key switch { "poe1" => Game.Poe1, "poe2" => Game.Poe2, _ => null };
+
+    /// <summary>
+    /// Starts with the game set in Settings, or asks: Path of Exile 1 or 2. Only the chosen game's
+    /// Path of Building is started (and downloaded first if needed).
+    /// </summary>
+    private async Task StartChosenGameAsync(ExileBuilderSettings settings)
+    {
+        var game = GameFromKey(settings.StartGame);
+        if (game is null && AskGameAtStart)
+        {
+            string Status(Game g) => EngineFor(g) is { } found
+                ? $"Ready · {found.Version}"
+                : g == Game.Poe2 ? "Downloads Path of Building (PoE2) first (about 500 MB, once)" : "Downloads Path of Building first (a few hundred MB, once)";
+            SetStatus("Choose Path of Exile 1 or Path of Exile 2 to start.");
+            var (chosen, remember) = await GameChooser.ChooseAsync(Status(Game.Poe1), Status(Game.Poe2), GameFromKey(settings.LastGame));
+            game = chosen;
+            var saved = ExileBuilderSettings.Load();
+            saved.LastGame = GameKey(chosen);
+            if (remember) saved.StartGame = GameKey(chosen);
+            saved.Save();
+        }
+        _game = game ?? Game.Poe1;
+        BuildsPanel.ShowGame(_game);
+        BuildsPanel.Refresh(BuildsFolderFor(_game));
+        UpdateGameBadge();
+        await StartEngineAsync();
+    }
+
     /// <summary>Waits for the engine to be ready (used by the snapshot tool).</summary>
     public Task WhenEngineReady() => _engineStart ?? StartEngineAsync();
 
@@ -243,11 +289,13 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     {
         try
         {
-            var options = _engineOptions();
+            var options = _engineOptions(_game);
             _pobSource = Path.Combine(options.PobDirectory, "src");
             var timer = System.Diagnostics.Stopwatch.StartNew();
             _engine = await EngineClient.StartAsync(options);
-            SetStatus($"Path of Building engine v{_engine.Info.PobVersion} ready in {timer.Elapsed.TotalSeconds:0.0}s. Paste a build code or link to begin.");
+            SetStatus(_game == Game.Poe2
+                ? $"Path of Building for Path of Exile 2 v{_engine.Info.PobVersion.TrimStart('v')} ready in {timer.Elapsed.TotalSeconds:0.0}s."
+                : $"Path of Building engine v{_engine.Info.PobVersion} ready in {timer.Elapsed.TotalSeconds:0.0}s. Paste a build code or link to begin.");
             LoadButton.IsEnabled = true;
         }
         catch (EngineMissingException missing)
@@ -255,7 +303,7 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
             // First run: offer to download PoB's engine, then start it.
             _engineError = missing.Message + " Open a build, or restart ExileBuilder, to download it.";
             SetStatus(missing.Message, error: true);
-            if (await EngineSetupPanel.RunAsync(missing.Version, EngineSetup.UserEngineDirectory))
+            if (await EngineSetupPanel.RunAsync(missing.Version, EngineSetup.UserEngineDirectoryFor(missing.Game), game: missing.Game))
             {
                 _engineError = null;
                 await StartEngineAsync();
@@ -273,20 +321,75 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     }
 
     /// <summary>Downloads PoB's engine again (Settings), then restarts it.</summary>
-    public async Task RedownloadEngineAsync()
+    public Task RedownloadEngineAsync() => RedownloadEngineAsync(_game);
+
+    /// <summary>Downloads the game's Path of Building again (Settings), then starts it.</summary>
+    public async Task RedownloadEngineAsync(Game game)
     {
-        var engineFolder = Path.GetDirectoryName(EngineOptions.Locate().BridgePath)!;
-        var version = EngineSetup.PinnedVersion(engineFolder);
+        var engineFolder = BridgeFolder();
+        var version = EngineSetup.PinnedVersion(engineFolder, game);
         if (_engine is not null)
         {
             await _engine.DisposeAsync();
             _engine = null;
         }
-        if (await EngineSetupPanel.RunAsync(version, EngineSetup.UserEngineDirectory, redownload: true))
+        if (await EngineSetupPanel.RunAsync(version, EngineSetup.UserEngineDirectoryFor(game), redownload: true, game: game))
+        {
+            await SwitchGameAsync(game, force: true);
+        }
+        else if (_engine is null)
         {
             _engineStart = StartEngineAsync();
             await _engineStart;
         }
+    }
+
+    /// <summary>The folder holding bridge.lua and the pinned version files.</summary>
+    private static string BridgeFolder()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "engine", "bridge.lua"))) return Path.Combine(dir.FullName, "engine");
+        }
+        return Path.Combine(AppContext.BaseDirectory, "engine");
+    }
+
+    /// <summary>Shows which game the open build is for, next to its class in the header.</summary>
+    private void UpdateGameBadge()
+    {
+        if (GameBadge is null) return;
+        GameBadge.IsVisible = _game == Game.Poe2;
+        // Not available for Path of Exile 2 builds yet.
+        TimelessButton.IsVisible = _game == Game.Poe1;
+        CharacterPanel.SetArtAvailable(_game == Game.Poe1);
+    }
+
+    /// <summary>The game the open build (and the running engine) is for.</summary>
+    public Game CurrentGame => _game;
+
+    /// <summary>
+    /// Makes sure the engine running is the game's Path of Building, stopping the other one
+    /// first. Returns false if it couldn't start (the reason is shown).
+    /// </summary>
+    private async Task<bool> SwitchGameAsync(Game game, bool force = false)
+    {
+        if (_engineStart is { IsCompleted: false } starting) await starting;
+        if (!force && game == _game && _engine is not null) return true;
+        if (_engine is not null)
+        {
+            await _engine.DisposeAsync();
+            _engine = null;
+        }
+        _game = game;
+        // What the other engine told us doesn't apply to this one.
+        _gemList = [];
+        _previewCache.Clear();
+        _engineError = null;
+        SetStatus(game == Game.Poe2 ? "Starting Path of Building for Path of Exile 2..." : "Starting Path of Building...");
+        _engineStart = StartEngineAsync();
+        await _engineStart;
+        UpdateGameBadge();
+        return _engine is not null;
     }
 
     private async Task LoadFromInputAsync()
@@ -341,15 +444,30 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
 
     public async Task LoadAsync(string input)
     {
-        if (!await EnsureEngineAsync() || _engine is null) return;
         if (_dirty && !await ConfirmDiscardAsync("before opening another build")) return;
+        // Read the build first: whether it's for PoE1 or PoE2 decides which engine opens it.
+        string xml, name;
+        try
+        {
+            SetStatus("Reading build...");
+            (xml, name) = await BuildInput.ReadAsync(input);
+        }
+        catch (Exception ex) when (ex is FormatException or HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
+        {
+            var message = ex is TaskCanceledException ? "The download timed out. Check your internet connection and try again." : EngineClient.StripColourCodes(ex.Message);
+            SetStatus($"Couldn't load that build: {FirstLine(message)}", error: true);
+            await Dialog.AskAsync("Couldn't load that build", message, null, ("ok", "OK", true));
+            return;
+        }
+        var game = GameInfo.FromXml(xml);
+        if (game != _game && !await SwitchGameAsync(game)) return;
+        if (!await EnsureEngineAsync() || _engine is null) return;
         string? loadError = null;
         LoadButton.IsEnabled = false;
         SetStatus("Loading build...");
         await _engineLock.WaitAsync();
         try
         {
-            var (xml, name) = await BuildInput.ReadAsync(input);
             var trimmed = input.Trim().Trim('"');
             var fromFile = trimmed.Length < 260 && File.Exists(trimmed) && trimmed.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
                 ? Path.GetFullPath(trimmed) : null;
@@ -407,7 +525,9 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
         _currentFile = file;
         _buildName = name;
         SetDirty(false);
+        BuildsPanel.ShowGame(_game);
         BuildsPanel.SetCurrent(_currentFile);
+        UpdateGameBadge();
         if (MainTabs.SelectedIndex == 0) MainTabs.SelectedIndex = 1;
         ShowStats(summary);
         await RefreshBreakdownAsync(summary);
@@ -447,9 +567,33 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     // ---- Settings and updates --------------------------------------------------
 
     public void UseBuildsFolder(string? folder) =>
-        BuildsPanel.Refresh(folder is not null && Directory.Exists(folder) ? folder : BuildLibrary.LocateBuildsFolder());
+        BuildsPanel.Refresh(BuildsPanel.Game == Game.Poe1 && folder is not null && Directory.Exists(folder) ? folder : BuildsFolderFor(BuildsPanel.Game));
+
+    /// <summary>
+    /// Where the game's builds are listed and saved: for PoE1 the folder chosen in Settings, if
+    /// any, else Path of Building's; for PoE2 Path of Building for PoE2's folder.
+    /// </summary>
+    private static string BuildsFolderFor(Game game)
+    {
+        if (game == Game.Poe1 && ExileBuilderSettings.Load().BuildsFolder is { } folder && Directory.Exists(folder)) return folder;
+        return BuildLibrary.LocateBuildsFolder(game);
+    }
 
     public string? EngineDirectory => _pobSource is null ? null : Path.GetDirectoryName(_pobSource);
+
+    public (string Folder, string Version)? EngineFor(Game game)
+    {
+        try
+        {
+            var options = EngineOptions.Locate(null, game);
+            var version = EngineSetup.InstalledVersion(options.PobDirectory) ?? EngineSetup.PinnedVersion(BridgeFolder(), game);
+            return (options.PobDirectory, version);
+        }
+        catch (EngineException)
+        {
+            return null;
+        }
+    }
 
     public string? EngineVersion => _engine?.Info.PobVersion is { } v ? "v" + v.TrimStart('v') : null;
 
@@ -895,7 +1039,7 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     /// </summary>
     private void ShowTreeArtWhenLoaded(string treeVersion)
     {
-        if (!CharacterPanel.ShowArt)
+        if (!CharacterPanel.ShowArt || _game == Game.Poe2)
         {
             TreeView.SetArt(null);
             return;
@@ -921,6 +1065,13 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
             catch (EngineException) { }
             finally { _engineLock.Release(); }
             if (data is null || _pobSource is null) return;
+            if (data.Images.Count == 0)
+            {
+                // No pictures ExileBuilder can draw (PoE2's tree): keep the plain tree.
+                _artCache[treeVersion] = null;
+                TreeView.SetArt(null);
+                return;
+            }
             var art = await TreeArtSet.LoadAsync(data, _pobSource);
             _artCache[treeVersion] = art;
             if (_currentTree?.TreeVersion == treeVersion && CharacterPanel.ShowArt) TreeView.SetArt(art);
@@ -943,6 +1094,8 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     /// </summary>
     internal async Task<string?> ImportCharacterAsync(string account, PoeRealm realm, PoeCharacter character, PoeAccountClient client)
     {
+        // Character import reads Path of Exile 1's character pages, so it runs on PoE1's engine.
+        if (_game != Game.Poe1 && !await SwitchGameAsync(Game.Poe1)) return "Path of Building's engine didn't start.";
         if (!await EnsureEngineAsync() || _engine is null) return "Path of Building's engine isn't running.";
         if (_dirty && !await ConfirmDiscardAsync("before importing a character")) return "Import cancelled.";
         string passives, items;
@@ -983,8 +1136,10 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     /// <summary>Starts a new build from scratch, as PoB's "New" does: level 1 Scion, empty tree.</summary>
     internal async Task NewBuildAsync()
     {
-        if (!await EnsureEngineAsync() || _engine is null) return;
         if (_dirty && !await ConfirmDiscardAsync("before starting a new build")) return;
+        // A new build is for the game chosen on the Builds page.
+        if (BuildsPanel.Game != _game && !await SwitchGameAsync(BuildsPanel.Game)) return;
+        if (!await EnsureEngineAsync() || _engine is null) return;
         await _engineLock.WaitAsync();
         try
         {
@@ -992,7 +1147,9 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
             var summary = await _engine.NewBuildAsync();
             await ShowBuildAsync(summary, null, "New build", timer);
             MainTabs.SelectedIndex = 1;
-            SetStatus("New build: pick a class and ascendancy above the tree, then click nodes to allocate them");
+            SetStatus(_game == Game.Poe2
+                ? "New Path of Exile 2 build: pick a class and ascendancy above the tree, then click nodes to allocate them"
+                : "New build: pick a class and ascendancy above the tree, then click nodes to allocate them");
         }
         catch (EngineException ex)
         {
@@ -1521,12 +1678,14 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     public async Task<bool> SaveAsAsync()
     {
         if (_engine is null) return false;
+        // A build is saved with its game's builds, where that game's Path of Building finds it.
+        var folder = BuildsFolderFor(_game);
         var answer = await Dialog.AskAsync("Save build",
-            $"Saved to your PoB builds folder:\n{BuildsPanel.Folder}",
+            _game == Game.Poe2 ? $"Saved to your Path of Exile 2 builds folder:\n{folder}" : $"Saved to your PoB builds folder:\n{folder}",
             _buildName, ("cancel", "Cancel", false), ("save", "Save", true));
         if (answer != "save") return false;
         var name = BuildLibrary.SafeFileName(Dialog.InputText);
-        var path = Path.Combine(BuildsPanel.Folder, name + ".xml");
+        var path = Path.Combine(folder, name + ".xml");
         if (File.Exists(path) && !string.Equals(path, _currentFile, StringComparison.OrdinalIgnoreCase))
         {
             var overwrite = await Dialog.AskAsync("Replace existing build?",
@@ -1549,7 +1708,8 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
             _currentFile = path;
             _buildName = Path.GetFileNameWithoutExtension(path);
             SetDirty(false);
-            BuildsPanel.Refresh();
+            BuildsPanel.ShowGame(_game);
+            BuildsPanel.Refresh(BuildsFolderFor(_game));
             BuildsPanel.SetCurrent(path);
             SetStatus($"Saved {path}");
             return true;
@@ -1617,13 +1777,19 @@ public partial class MainWindow : Window, ISkillEditor, IItemEditor, IConfigEdit
     }
 
     /// <summary>Makes a socket group the main skill and refreshes the stats and skills.</summary>
-    public async Task SetMainSkillAsync(int group)
+    public Task SetMainSkillAsync(int group) => SetMainSkillAsync(group, null, null, null);
+
+    /// <summary>
+    /// Makes a socket group the main skill and sets which of its skills is counted, its part and
+    /// its stages (null leaves each as it is), then refreshes the stats and skills.
+    /// </summary>
+    public async Task SetMainSkillAsync(int group, int? skill, int? part, int? stages)
     {
         if (_engine is null) return;
         await _engineLock.WaitAsync();
         try
         {
-            var summary = await _engine.SetMainSkillAsync(group);
+            var summary = await _engine.SetMainSkillAsync(group, skill, part, stages);
             ShowStats(summary);
             await RefreshBreakdownAsync(summary);
             _skills = await _engine.GetSkillsAsync();

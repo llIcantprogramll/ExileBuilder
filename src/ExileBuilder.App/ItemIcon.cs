@@ -146,6 +146,54 @@ public static class ItemIcon
         new("M50,8 L84,28 L84,72 L50,92 L16,72 L16,28 Z M50,8 L50,92 M16,28 L84,72 M84,28 L16,72", Style.Line),
     ]);
 
+    // Jewels by kind, so a socket shows what's in it.
+    private static readonly Shape AbyssJewel = new([
+        new("M8,50 C28,16 72,16 92,50 C72,84 28,84 8,50 Z"),
+        new("M50,33 A17,17 0 1,1 49.9,33 Z", Style.Accent),
+        new("M50,40 L50,60", Style.Line),
+    ]);
+
+    private static readonly Shape TimelessJewel = new([
+        new("M26,12 L74,12 L74,18 L56,46 L56,54 L74,82 L74,88 L26,88 L26,82 L44,54 L44,46 L26,18 Z"),
+        new("M35,24 L65,24 L52,42 L48,42 Z M50,66 L66,84 L34,84 Z", Style.Accent),
+        new("M20,10 L80,10 M20,90 L80,90", Style.Line),
+    ]);
+
+    private static Shape ClusterJewel(int dots)
+    {
+        // A centre gem on a ring with one dot per size step: small 1, medium 2, large 3.
+        var at = dots switch
+        {
+            1 => new[] { (50.0, 16.0) },
+            2 => new[] { (16.0, 50.0), (84.0, 50.0) },
+            _ => new[] { (50.0, 16.0), (20.6, 67.0), (79.4, 67.0) },
+        };
+        var dotPath = string.Join(" ", at.Select(p => FormattableString.Invariant($"M{p.Item1},{p.Item2 - 10} A10,10 0 1,1 {p.Item1 - 0.1},{p.Item2 - 10} Z")));
+        return new([
+            new("M50,16 A34,34 0 1,1 49.9,16", Style.Line),
+            new("M50,32 A18,18 0 1,1 49.9,32 Z", Style.Accent),
+            new(dotPath),
+        ]);
+    }
+
+    private static readonly Shape LargeCluster = ClusterJewel(3);
+    private static readonly Shape MediumCluster = ClusterJewel(2);
+    private static readonly Shape SmallCluster = ClusterJewel(1);
+
+    private static Shape JewelShapeFor(string? baseName)
+    {
+        var name = baseName ?? "";
+        if (name.Contains("Large Cluster")) return LargeCluster;
+        if (name.Contains("Medium Cluster")) return MediumCluster;
+        if (name.Contains("Small Cluster")) return SmallCluster;
+        if (name.Contains("Timeless")) return TimelessJewel;
+        if (IsAbyss(name)) return AbyssJewel;
+        return Jewel;
+    }
+
+    private static bool IsAbyss(string name) =>
+        name.Contains("Eye Jewel") || name.Contains("Searching") || name.Contains("Murderous") || name.Contains("Hypnotic") || name.Contains("Ghastly");
+
     private static readonly Shape Graft = new([
         new("M30,22 C48,2 82,18 72,44 C92,58 74,96 46,86 C22,96 4,66 24,52 C8,36 18,24 30,22 Z"),
         new("M50,50 A10,10 0 1,1 49.9,50 Z", Style.Accent),
@@ -161,8 +209,9 @@ public static class ItemIcon
         new("M22,22 L78,22 L78,78 L22,78 Z"),
     ]);
 
-    private static Shape ShapeFor(string? type) => type switch
+    private static Shape ShapeFor(string? type, string? baseName) => type switch
     {
+        "Jewel" or "Abyss Jewel" => JewelShapeFor(baseName),
         "Helmet" => Helmet,
         "Body Armour" => BodyArmour,
         "Gloves" => Gloves,
@@ -184,7 +233,6 @@ public static class ItemIcon
         "Claw" => Claw,
         "Flask" => Flask,
         "Tincture" => Tincture,
-        "Jewel" or "Abyss Jewel" => Jewel,
         "Graft" => Graft,
         "Fishing Rod" => FishingRod,
         _ => Generic,
@@ -210,11 +258,46 @@ public static class ItemIcon
             if (name.Contains("Prismatic")) return Color.Parse("#D8D8E8");
             if (name.Contains("Cluster")) return Color.Parse("#9A6AD8");
             if (name.Contains("Timeless")) return Color.Parse("#D8B25A");
-            if (name.Contains("Eye") || name.Contains("Searching") || name.Contains("Murderous") || name.Contains("Hypnotic") || name.Contains("Ghastly"))
-                return Color.Parse("#2E9E9A"); // abyss jewels
+            if (IsAbyss(name)) return Color.Parse("#2E9E9A"); // abyss jewels
             return Color.Parse("#B0B6C0");
         }
         return null;
+    }
+
+    private static readonly Dictionary<string, Geometry> Geometries = [];
+
+    private static Geometry GeometryOf(string data)
+    {
+        if (!Geometries.TryGetValue(data, out var geometry)) Geometries[data] = geometry = Geometry.Parse(data);
+        return geometry;
+    }
+
+    /// <summary>
+    /// Draws a jewel's icon (its kind, its gem colour, outlined in <paramref name="tint"/>) into
+    /// <paramref name="box"/>, for the passive tree's jewel sockets.
+    /// </summary>
+    public static void DrawJewel(DrawingContext context, string? baseName, Color tint, Rect box)
+    {
+        var shape = JewelShapeFor(baseName);
+        var accent = AccentFor("Jewel", baseName) ?? tint;
+        var stroke = Palette.Brush(tint);
+        var bodyFill = Palette.Brush(Color.FromArgb(110, tint.R, tint.G, tint.B));
+        var accentFill = Palette.Brush(Color.FromArgb(230, accent.R, accent.G, accent.B));
+        var scale = Math.Min(box.Width, box.Height) / 100;
+        using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(box.X, box.Y)))
+        {
+            foreach (var part in shape.Parts)
+            {
+                var pen = new Pen(stroke, part.Style == Style.Line ? 7 : 6) { LineJoin = PenLineJoin.Round, LineCap = PenLineCap.Round };
+                IBrush? fill = part.Style switch
+                {
+                    Style.Body => bodyFill,
+                    Style.Accent => accentFill,
+                    _ => null,
+                };
+                context.DrawGeometry(fill, pen, GeometryOf(part.Data));
+            }
+        }
     }
 
     /// <summary>
@@ -223,7 +306,7 @@ public static class ItemIcon
     /// </summary>
     public static Control Create(string? type, string? baseName, Color tint, double size, double opacity = 1)
     {
-        var shape = ShapeFor(type);
+        var shape = ShapeFor(type, baseName);
         var accent = AccentFor(type, baseName) ?? tint;
         var canvas = new Canvas { Width = 100, Height = 100 };
         var stroke = Palette.Brush(tint);
